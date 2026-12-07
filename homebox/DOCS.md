@@ -203,9 +203,11 @@ broker. Use a broker reachable from the Home Assistant add-on network.
 Enable **Enable Niimbot output** and set the separate `niimbot_mqtt_topic`.
 It reuses the MQTT broker connection above but does not change the existing
 Crafts&Co PNG topic. Each click on **Print on Niimbot** publishes a one-shot,
-non-retained JSON print job. The message contains a 384 × 240 px canvas for a
-50 × 30 mm B1 label: a large QR code on the left and five text rows on the
-right (asset ID, item name, warehouse, rack, and shelf).
+non-retained JSON print job. The message uses a 384 × 240 px printable canvas for a nominal
+50 × 30 mm B1 roll. The 384 px width is the B1 printhead limit (about 48 mm
+at 203 DPI), so the full nominal roll width is not used. The layout places a
+large QR code on the left and five text rows on the right (asset ID, item name,
+warehouse, rack, and shelf).
 
 Create an automation in Home Assistant that listens to the configured topic
 and calls `niimbot.print`. Replace the device ID below with the one belonging
