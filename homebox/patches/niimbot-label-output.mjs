@@ -111,7 +111,7 @@ const goFile = [
   "type niimbotLocationFields struct {", '\tWarehouse string', '\tRack string', '\tShelf string', "}", "",
   "type niimbotPayloadElement struct {",
   '\tType string `json:"type"`', '\tX int `json:"x"`', '\tY int `json:"y"`', '\tData string `json:"data,omitempty"`', '\tValue string `json:"value,omitempty"`', '\tWidth int `json:"width,omitempty"`', '\tHeight int `json:"height,omitempty"`', '\tSize int `json:"size,omitempty"`', '\tEclevel string `json:"eclevel,omitempty"`', '\tFit string `json:"fit,omitempty"`', '\tMinSize int `json:"min_size,omitempty"`', '\tMaxLines int `json:"max_lines,omitempty"`', '\tAlign string `json:"align,omitempty"`', '\tVAlign string `json:"valign,omitempty"`', '\tPadding int `json:"padding,omitempty"`', '\tColor string `json:"color,omitempty"`', "}", "",
-  "type niimbotPrintMessage struct {", '\tWidth int \`json:"width"\`', '\tHeight int \`json:"height"\`', '\tRotate int \`json:"rotate"\`', '\tPayload []niimbotPayloadElement \`json:"payload"\`', "}", "",
+  "type niimbotPrintMessage struct {", '\tWidth int `json:"width"`', '\tHeight int `json:"height"`', '\tRotate int `json:"rotate"`', '\tPayload []niimbotPayloadElement `json:"payload"`', "}", "",
   "type niimbotLayoutOptions struct {", '\tQRLeft int', '\tQRTop int', '\tTextGap int', '\tTextVerticalGap int', "}", "",
   "func niimbotLayoutOptionsFromEnv() niimbotLayoutOptions {",
   '\treturn niimbotLayoutOptions{QRLeft: niimbotEnvInt("HBOX_LABEL_MAKER_NIIMBOT_QR_LEFT", 8, 0, 80), QRTop: niimbotEnvInt("HBOX_LABEL_MAKER_NIIMBOT_QR_TOP", 12, 0, 26), TextGap: niimbotEnvInt("HBOX_LABEL_MAKER_NIIMBOT_TEXT_GAP", 8, 0, 40), TextVerticalGap: niimbotEnvInt("HBOX_LABEL_MAKER_NIIMBOT_TEXT_VERTICAL_GAP", 6, 0, 9)}',
