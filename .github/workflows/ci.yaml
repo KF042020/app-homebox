@@ -4,12 +4,6 @@ name: CI
 # yamllint disable-line rule:truthy
 on:
   workflow_dispatch:
-    inputs:
-      publish_niimbot_test:
-        description: Publish the isolated Niimbot B1 test image after CI succeeds
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   actions: read
@@ -25,7 +19,7 @@ jobs:
     name: Prepare Niimbot test image
     needs:
       - workflows
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_niimbot_test == true
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/test/niimbot-b1'
     runs-on: ubuntu-latest
     permissions:
       contents: read
