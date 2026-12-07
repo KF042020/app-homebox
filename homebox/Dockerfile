@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.0.11
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
 ARG HOMEBOX_VERSION="0.26.2"
 
 # Homebox's frontend is a Nuxt application that the backend serves out of its
@@ -11,7 +11,7 @@ ARG HOMEBOX_VERSION="0.26.2"
 # hadolint ignore=DL3029
 FROM --platform=${BUILDPLATFORM} node:24 AS frontend
 ARG HOMEBOX_VERSION
-ARG PNPM_VERSION="12.18.0"
+ARG PNPM_VERSION="12.26.0"
 
 ENV \
     NUXT_TELEMETRY_DISABLED=1
