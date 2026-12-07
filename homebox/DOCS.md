@@ -209,6 +209,19 @@ at 203 DPI), so the full nominal roll width is not used. The layout places a
 large QR code on the left and five text rows on the right (asset ID, item name,
 warehouse, rack, and shelf).
 
+The layout can be adjusted in the app configuration without rebuilding the
+image. All four settings use pixels and take effect after restarting the app:
+
+| Option | Default | Allowed range | Purpose |
+|---|---:|---:|---|
+| `niimbot_qr_left` | 8 | 0–80 | QR code distance from the left edge |
+| `niimbot_qr_top` | 12 | 0–26 | QR code distance from the top edge |
+| `niimbot_text_gap` | 8 | 0–40 | Gap between the QR code and the text column |
+| `niimbot_text_vertical_gap` | 6 | 0–9 | Gap between successive text rows |
+
+The defaults reproduce the original 384 × 240 layout. The text column keeps
+its own top position; changing the QR top offset moves only the QR code.
+
 Create an automation in Home Assistant that listens to the configured topic
 and calls `niimbot.print`. Replace the device ID below with the one belonging
 to the B1 printer. The topic shown is the default; change it if you configured
