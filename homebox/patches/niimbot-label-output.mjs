@@ -125,11 +125,16 @@ const goFile = [
   "func splitNiimbotLocation(path []string) niimbotLocationFields {",
   '\tvar fields niimbotLocationFields', '\tif len(path) == 0 { return fields }', '\tfields.Warehouse = path[0]', '\tif len(path) == 2 { fields.Rack = path[1] } else if len(path) >= 3 { fields.Shelf = path[len(path)-1]; fields.Rack = strings.Join(path[1:len(path)-1], " / ") }', '\treturn fields', "}", "",
   "func cleanNiimbotLine(value string) string {", '\treturn strings.Join(strings.Fields(value), " ")', "}", "",
-  "func buildNiimbotPrintMessage(item repo.EntityOut, labelURL string, locations []string) ([]byte, error) {",
+  "func buildNiimbotPrintMessage(item repo.EntityOut, labelURL string, locations []string, layout niimbotLayoutOptions) ([]byte, error) {",
+  '\tif layout.QRLeft < 0 || layout.QRLeft > 80 || layout.QRTop < 0 || layout.QRTop > 26 || layout.TextGap < 0 || layout.TextGap > 40 || layout.TextVerticalGap < 0 || layout.TextVerticalGap > 9 { return nil, fmt.Errorf("Niimbot layout settings are outside the allowed ranges") }',
+  '\ttextX := layout.QRLeft + niimbotQRSize + layout.TextGap',
+  '\ttextWidth := niimbotCanvasWidth - textX - niimbotTextRightMargin',
+  '\tlastTextY := niimbotTextStartY + 4*(niimbotTextRowHeight+layout.TextVerticalGap)',
+  '\tif textWidth < 1 || layout.QRTop+niimbotQRSize > niimbotCanvasHeight || lastTextY+niimbotTextRowHeight > niimbotCanvasHeight { return nil, fmt.Errorf("Niimbot layout does not fit the label canvas") }',
   '\tlocation := splitNiimbotLocation(locations)', '\ttextLines := []string{cleanNiimbotLine(item.AssetID.String()), cleanNiimbotLine(item.Name), cleanNiimbotLine(location.Warehouse), cleanNiimbotLine(location.Rack), cleanNiimbotLine(location.Shelf)}',
-  '\tpayload := []niimbotPayloadElement{{Type: "qrcode", X: 8, Y: 12, Data: labelURL, Width: 214, Height: 214, Eclevel: "h"}}',
+  '\tpayload := []niimbotPayloadElement{{Type: "qrcode", X: layout.QRLeft, Y: layout.QRTop, Data: labelURL, Width: niimbotQRSize, Height: niimbotQRSize, Eclevel: "h"}}',
   '\tfor i, line := range textLines {',
-  '\t\tpayload = append(payload, niimbotPayloadElement{Type: "text_fit", X: 230, Y: 12 + i*44, Value: line, Width: 146, Height: 38, Size: 22, MinSize: 10, MaxLines: 1, Fit: "shrink_ellipsis", Align: "left", VAlign: "middle", Color: "black"})',
+  '\t\tpayload = append(payload, niimbotPayloadElement{Type: "text_fit", X: textX, Y: niimbotTextStartY + i*(niimbotTextRowHeight+layout.TextVerticalGap), Value: line, Width: textWidth, Height: niimbotTextRowHeight, Size: 22, MinSize: 10, MaxLines: 1, Fit: "shrink_ellipsis", Align: "left", VAlign: "middle", Color: "black"})',
   '\t}',
   '\tmessage := niimbotPrintMessage{Width: niimbotCanvasWidth, Height: niimbotCanvasHeight, Rotate: 0, Payload: payload}',
   '\treturn json.Marshal(message)', "}", "",
@@ -139,7 +144,7 @@ const goFile = [
   '\tfor left, right := 0, len(reversed)-1; left < right; left, right = left+1, right-1 { reversed[left], reversed[right] = reversed[right], reversed[left] }', '\treturn reversed, nil', "}", "",
   "func (ctrl *V1Controller) queueNiimbotLabel(w http.ResponseWriter, auth services.Context, item repo.EntityOut, labelURL string) error {",
   '\tif os.Getenv("HBOX_LABEL_MAKER_NIIMBOT_ENABLED") != "true" { return validate.NewRequestError(fmt.Errorf("Niimbot MQTT output is disabled or not configured"), http.StatusServiceUnavailable) }',
-  '\tlocations, err := ctrl.niimbotLocationPath(auth, item.Parent)', '\tif err != nil { return err }', '\tmessage, err := buildNiimbotPrintMessage(item, labelURL, locations)', '\tif err != nil { return err }', '\tif err := os.MkdirAll(niimbotPrintDirectory, 0750); err != nil { return fmt.Errorf("failed to create Niimbot queue directory: %w", err) }',
+  '\tlocations, err := ctrl.niimbotLocationPath(auth, item.Parent)', '\tif err != nil { return err }', '\tmessage, err := buildNiimbotPrintMessage(item, labelURL, locations, niimbotLayoutOptionsFromEnv())', '\tif err != nil { return err }', '\tif err := os.MkdirAll(niimbotPrintDirectory, 0750); err != nil { return fmt.Errorf("failed to create Niimbot queue directory: %w", err) }',
   '\tfile, err := os.CreateTemp(filepath.Clean(niimbotPrintDirectory), "niimbot-*.json")', '\tif err != nil { return fmt.Errorf("failed to create Niimbot print job: %w", err) }', '\tfileName := file.Name()', '\tif _, err := file.Write(message); err != nil { _ = file.Close(); _ = os.Remove(fileName); return fmt.Errorf("failed to write Niimbot print job: %w", err) }', '\tif err := file.Close(); err != nil { _ = os.Remove(fileName); return fmt.Errorf("failed to close Niimbot print job: %w", err) }', '\tw.Header().Set("Content-Type", "text/plain; charset=utf-8")', '\tw.WriteHeader(http.StatusAccepted)', '\t_, err = w.Write([]byte("Niimbot print job queued"))', '\treturn err', "}", ""
 ].join("\n") + "\n";
 fs.writeFileSync(path.join(root, "backend/app/api/handlers/v1/niimbot_label_output.go"), goFile, "utf8");
