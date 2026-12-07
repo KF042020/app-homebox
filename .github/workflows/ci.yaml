@@ -52,8 +52,8 @@ jobs:
             exit 1
           fi
 
-          VERSION="$(yq --raw-output '.version' homebox/config.yaml)"
-          IMAGE="$(yq --raw-output '.image' homebox/config.yaml)"
+          VERSION="$(yq -r '.version' homebox/config.yaml)"
+          IMAGE="$(yq -r '.image' homebox/config.yaml)"
 
           if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]; then
             echo "::error::Expected a unique beta version in homebox/config.yaml, got: ${VERSION}"
@@ -112,7 +112,7 @@ jobs:
           ARCHITECTURE: ${{ matrix.architecture }}
         run: |
           echo "date=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "${GITHUB_OUTPUT}"
-          from="$(yq --raw-output ".build_from.${ARCHITECTURE}" homebox/build.yaml)"
+          from="$(yq -r ".build_from.${ARCHITECTURE}" homebox/build.yaml)"
           if [[ -z "${from}" || "${from}" == "null" ]]; then
             echo "::error::Could not determine base image for ${ARCHITECTURE}"
             exit 1
