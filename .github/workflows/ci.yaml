@@ -23,6 +23,8 @@ jobs:
 
   prepare-niimbot-test:
     name: Prepare Niimbot test image
+    needs:
+      - workflows
     if: github.event_name == 'workflow_dispatch' && inputs.publish_niimbot_test == true
     runs-on: ubuntu-latest
     permissions:
