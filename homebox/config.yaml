@@ -1,9 +1,9 @@
 ---
-name: Homebox
-version: 0.26.4
+name: Homebox Niimbot B1 Test
+version: "0.26.4-beta.1"
 image: ghcr.io/kf042020/homebox
-slug: homebox
-description: Inventory and organization system for the things in your home
+slug: homebox-niimbot-test
+description: Isolated test build of Homebox with Niimbot B1 label output.
 url: https://github.com/KF042020/app-homebox
 ingress: true
 ingress_port: 1337
