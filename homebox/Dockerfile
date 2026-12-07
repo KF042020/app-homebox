@@ -96,7 +96,7 @@ RUN \
         libwebp=1.6.0-r0 \
         inotify-tools=4.23.9.0-r0 \
         mosquitto-clients=2.1.2-r1 \
-        nginx=1.30.6-r0 \
+        nginx=1.30.8-r2 \
     \
     && rm -f -r \
         /etc/nginx \
