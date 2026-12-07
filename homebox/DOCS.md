@@ -198,6 +198,40 @@ private data folder, so it survives restarts and is included in app backups.
 MQTT username and password are optional. Leave both empty for an anonymous
 broker. Use a broker reachable from the Home Assistant add-on network.
 
+### Niimbot B1 output
+
+Enable **Enable Niimbot output** and set the separate `niimbot_mqtt_topic`.
+It reuses the MQTT broker connection above but does not change the existing
+Crafts&Co PNG topic. Each click on **Print on Niimbot** publishes a one-shot,
+non-retained JSON print job. The message contains a 384 × 240 px canvas for a
+50 × 30 mm B1 label: a large QR code on the left and five text rows on the
+right (asset ID, item name, warehouse, rack, and shelf).
+
+Create an automation in Home Assistant that listens to the configured topic
+and calls `niimbot.print`. Replace the device ID below with the one belonging
+to the B1 printer. The topic shown is the default; change it if you configured
+a different `niimbot_mqtt_topic`.
+
+```yaml
+alias: Homebox - print on Niimbot B1
+triggers:
+  - trigger: mqtt
+    topic: homebox/labels/niimbot
+actions:
+  - action: niimbot.print
+    target:
+      device_id: YOUR_NIIMBOT_DEVICE_ID
+    data:
+      width: "{{ trigger.payload_json.width | int }}"
+      height: "{{ trigger.payload_json.height | int }}"
+      rotate: "{{ trigger.payload_json.rotate | int }}"
+      payload: "{{ trigger.payload_json.payload }}"
+mode: queued
+```
+
+The job is not retained, so reconnecting to MQTT will not replay an old print
+request. The existing Crafts&Co PNG topic remains retained as before.
+
 ## Direct access
 
 By default this app is only reachable through Home Assistant's Ingress, in a

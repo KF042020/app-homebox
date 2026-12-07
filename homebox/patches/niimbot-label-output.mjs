@@ -1,0 +1,141 @@
+import fs from "node:fs";
+import path from "node:path";
+const root = "/usr/src/homebox";
+function replaceExactly(file, before, after, description) {
+  const fullPath = path.join(root, file);
+  const source = fs.readFileSync(fullPath, "utf8");
+  const count = source.split(before).length - 1;
+  if (count !== 1) throw new Error("Niimbot patch expected one occurrence of " + description + " in " + file + ", found " + count);
+  fs.writeFileSync(fullPath, source.replace(before, after), "utf8");
+}
+
+replaceExactly("backend/app/api/handlers/v1/controller.go",
+  '\t"net/http"\n\t"time"',
+  '\t"net/http"\n\t"os"\n\t"time"', "status os import");
+replaceExactly("backend/app/api/handlers/v1/controller.go",
+  '\t\tLabelPrinting     bool            `json:"labelPrinting"`\n\t\tOIDC',
+  '\t\tLabelPrinting     bool            `json:"labelPrinting"`\n\t\tNiimbotPrinting   bool            `json:"niimbotPrinting"`\n\t\tOIDC', "status field");
+replaceExactly("backend/app/api/handlers/v1/controller.go",
+  '\t\t\tLabelPrinting:     ctrl.config.LabelMaker.PrintCommand != nil,\n\t\t\tOIDC: OIDCStatus{',
+  '\t\t\tLabelPrinting:     ctrl.config.LabelMaker.PrintCommand != nil,\n\t\t\tNiimbotPrinting:   os.Getenv("HBOX_LABEL_MAKER_NIIMBOT_ENABLED") == "true",\n\t\t\tOIDC: OIDCStatus{', "status value");
+
+const itemBefore = [
+  '\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)',
+  '\t\treturn generateOrPrint(ctrl, w, r, item.Name, description, fmt.Sprintf("%s/item/%s", hbURL, item.ID))',
+].join("\n");
+const itemAfter = [
+  '\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)',
+  '\t\tlabelURL := fmt.Sprintf("%s/item/%s", hbURL, item.ID)',
+  '\t\tif niimbotPrintRequested(r) {',
+  '\t\t\treturn ctrl.queueNiimbotLabel(w, auth, item, labelURL)',
+  '\t\t}',
+  '\t\treturn generateOrPrint(ctrl, w, r, item.Name, description, labelURL)',
+].join("\n");
+replaceExactly("backend/app/api/handlers/v1/v1_ctrl_labelmaker.go", itemBefore, itemAfter, "item label route");
+
+const assetBefore = [
+  '\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)',
+  '\t\treturn generateOrPrint(ctrl, w, r, item.Items[0].AssetID.String(), description, fmt.Sprintf("%s/a/%s", hbURL, item.Items[0].AssetID.String()))',
+].join("\n");
+const assetAfter = [
+  '\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)',
+  '\t\tlabelURL := fmt.Sprintf("%s/a/%s", hbURL, item.Items[0].AssetID.String())',
+  '\t\tif niimbotPrintRequested(r) {',
+  '\t\t\tniimbotItem, err := ctrl.repo.Entities.GetOneByGroup(auth, auth.GID, item.Items[0].ID)',
+  '\t\t\tif err != nil { return err }',
+  '\t\t\treturn ctrl.queueNiimbotLabel(w, auth, niimbotItem, labelURL)',
+  '\t\t}',
+  '\t\treturn generateOrPrint(ctrl, w, r, item.Items[0].AssetID.String(), description, labelURL)',
+].join("\n");
+replaceExactly("backend/app/api/handlers/v1/v1_ctrl_labelmaker.go", assetBefore, assetAfter, "asset label route");
+
+replaceExactly("frontend/lib/api/types/data-contracts.ts",
+  "  labelPrinting: boolean;\n  latest: Latest;",
+  "  labelPrinting: boolean;\n  niimbotPrinting: boolean;\n  latest: Latest;", "frontend status type");
+const labelMakerPath = "frontend/components/global/LabelMaker.vue";
+replaceExactly(labelMakerPath,
+  "  const serverPrinting = ref(false);",
+  "  const serverPrinting = ref(false);\n  const niimbotPrinting = ref(false);", "loading state");
+replaceExactly(labelMakerPath,
+  "  function downloadLabel() {",
+  [
+    "  async function niimbotPrint() {",
+    "    niimbotPrinting.value = true;",
+    "    try {",
+    "      const response = await fetch(getLabelUrl(false, true));",
+    "      if (!response.ok) throw new Error(\"Niimbot queue request failed: \" + response.status);",
+    "    } catch (err) {",
+    "      console.error(\"Failed to queue Niimbot label:\", err);",
+    "      niimbotPrinting.value = false;",
+    "      toast.error(t(\"components.global.label_maker.toast.niimbot_print_failed\"));",
+    "      return;",
+    }",
+    "    toast.success(t(\"components.global.label_maker.toast.niimbot_print_success\"));",
+    "    closeDialog(DialogID.PrintLabel);",
+    "    niimbotPrinting.value = false;",
+    "  }",
+    "",
+    "  function downloadLabel() {"
+  ].join("\n"), "print handler");
+replaceExactly(labelMakerPath, "  function getLabelUrl(print: boolean): string {", "  function getLabelUrl(print: boolean, niimbot = false): string {", "URL signature");
+replaceExactly(labelMakerPath,
+  "    const params: Record<string, QueryValue> = { print };",
+  "    const params: Record<string, QueryValue> = { print };\n\n    if (niimbot) {\n      params.niimbot = true;\n    }", "URL parameter");
+replaceExactly(labelMakerPath,
+  '        <Button type="submit" @click="browserPrint">',
+  [
+    '        <Button v-if="status?.niimbotPrinting && props.type !== \'location\'" type="submit" :disabled="niimbotPrinting" @click="niimbotPrint">',
+    '          <MdiLoading v-if="niimbotPrinting" class="animate-spin" />',
+    '          {{ $t("components.global.label_maker.niimbot_print") }}',
+    "        </Button>",
+    '        <Button type="submit" @click="browserPrint">'
+  ].join("\n"), "Niimbot button");
+
+for (const [file, strings] of [
+  ["frontend/locales/en.json", { niimbot_print: "Print on Niimbot", toast: { niimbot_print_failed: "Failed to queue the Niimbot label", niimbot_print_success: "Niimbot label queued for printing" } }],
+  ["frontend/locales/pl.json", { niimbot_print: "Drukuj na Niimbot", toast: { niimbot_print_failed: "Nie udało się przekazać etykiety do Niimbot", niimbot_print_success: "Etykieta przekazana do kolejki Niimbot" } }],
+]) {
+  const fullPath = path.join(root, file);
+  const locale = JSON.parse(fs.readFileSync(fullPath, "utf8"));
+  const maker = locale.components.global.label_maker;
+  maker.niimbot_print = strings.niimbot_print;
+  Object.assign(maker.toast, strings.toast);
+  fs.writeFileSync(fullPath, JSON.stringify(locale, null, 4) + "\n", "utf8");
+}
+
+const goFile = [
+  "package v1", "", "import (",
+  '\t"encoding/json"', '\t"fmt"', '\t"net/http"', '\t"os"', '\t"path/filepath"', '\t"strings"',
+  "", '\t"github.com/google/uuid"', '\t"github.com/sysadminsmedia/homebox/backend/internal/core/services"', '\t"github.com/sysadminsmedia/homebox/backend/internal/data/repo"', '\t"github.com/sysadminsmedia/homebox/backend/internal/sys/validate"', ")","",
+  "const (", '\tniimbotPrintDirectory = "/data/homebox/labels/niimbot"', '\tniimbotCanvasWidth = 384', '\tniimbotCanvasHeight = 240', ")", "",
+  "type niimbotLocationFields struct {", '\tWarehouse string', '\tRack string', '\tShelf string', "}", "",
+  "type niimbotPayloadElement struct {",
+  '\tType string `json:"type"`', '\tX int `json:"x"`', '\tY int `json:"y"`', '\tData string `json:"data,omitempty"`', '\tValue string `json:"value,omitempty"`', '\tWidth int `json:"width,omitempty"`', '\tHeight int `json:"height,omitempty"`', '\tSize int `json:"size,omitempty"`', '\tEclevel string `json:"eclevel,omitempty"`', '\tFit bool `json:"fit,omitempty"`', '\tColor string `json:"color,omitempty"`', "}", "",
+  "type niimbotPrintMessage struct {", '\tWidth int `json:"width"`', '\tHeight int `json:"height"`', '\tRotate int `json:"rotate"`', '\tPayload []niimbotPayloadElement `json:"payload"`', "}", "",
+  "func niimbotPrintRequested(r *http.Request) bool {", '\treturn queryBool(r.URL.Query().Get("niimbot"))', "}", "",
+  "func splitNiimbotLocation(path []string) niimbotLocationFields {",
+  '\tvar fields niimbotLocationFields', '\tif len(path) == 0 { return fields }', '\tfields.Warehouse = path[0]', '\tif len(path) == 2 { fields.Rack = path[1] } else if len(path) >= 3 { fields.Shelf = path[len(path)-1]; fields.Rack = strings.Join(path[1:len(path)-1], " / ") }', '\treturn fields', "}", "",
+  "func cleanNiimbotLine(value string) string {", '\treturn strings.Join(strings.Fields(value), " ")', "}", "",
+  "func buildNiimbotPrintMessage(item repo.EntityOut, labelURL string, locations []string) ([]byte, error) {",
+  '\tlocation := splitNiimbotLocation(locations)', '\ttextLines := []string{cleanNiimbotLine(item.AssetID.String()), cleanNiimbotLine(item.Name), cleanNiimbotLine(location.Warehouse), cleanNiimbotLine(location.Rack), cleanNiimbotLine(location.Shelf)}',
+  '\tmessage := niimbotPrintMessage{Width: niimbotCanvasWidth, Height: niimbotCanvasHeight, Rotate: 0, Payload: []niimbotPayloadElement{',
+  '\t\t{Type: "qrcode", X: 8, Y: 12, Data: labelURL, Width: 214, Height: 214, Eclevel: "h"},',
+  '\t\t{Type: "new_multiline", X: 230, Y: 12, Value: strings.Join(textLines, "\\n"), Width: 146, Height: 216, Size: 24, Fit: true, Color: "black"},',
+  '\t}}', '\treturn json.Marshal(message)', "}", "",
+  "func (ctrl *V1Controller) niimbotLocationPath(auth services.Context, parent *repo.EntitySummary) ([]string, error) {",
+  '\tif parent == nil { return nil, nil }', '\tcurrentID := parent.ID', '\tseen := make(map[uuid.UUID]struct{})', '\tvar reversed []string',
+  '\tfor depth := 0; currentID != uuid.Nil; depth++ {', '\t\tif depth >= 32 { return nil, fmt.Errorf("location hierarchy exceeds 32 levels") }', '\t\tif _, exists := seen[currentID]; exists { return nil, fmt.Errorf("cycle detected in location hierarchy at %s", currentID) }', '\t\tseen[currentID] = struct{}{}', '\t\tlocation, err := ctrl.repo.Entities.GetContainerByGroup(auth, auth.GID, currentID)', '\t\tif err != nil { return nil, fmt.Errorf("failed to load parent location: %w", err) }', '\t\treversed = append(reversed, location.Name)', '\t\tif location.Parent == nil { break }', '\t\tcurrentID = location.Parent.ID', '\t}',
+  '\tfor left, right := 0, len(reversed)-1; left < right; left, right = left+1, right-1 { reversed[left], reversed[right] = reversed[right], reversed[left] }', '\treturn reversed, nil', "}", "",
+  "func (ctrl *V1Controller) queueNiimbotLabel(w http.ResponseWriter, auth services.Context, item repo.EntityOut, labelURL string) error {",
+  '\tif os.Getenv("HBOX_LABEL_MAKER_NIIMBOT_ENABLED") != "true" { return validate.NewRequestError(fmt.Errorf("Niimbot MQTT output is disabled or not configured"), http.StatusServiceUnavailable) }',
+  '\tlocations, err := ctrl.niimbotLocationPath(auth, item.Parent)', '\tif err != nil { return err }', '\tmessage, err := buildNiimbotPrintMessage(item, labelURL, locations)', '\tif err != nil { return err }', '\tif err := os.MkdirAll(niimbotPrintDirectory, 0750); err != nil { return fmt.Errorf("failed to create Niimbot queue directory: %w", err) }',
+  '\tfile, err := os.CreateTemp(filepath.Clean(niimbotPrintDirectory), "niimbot-*.json")', '\tif err != nil { return fmt.Errorf("failed to create Niimbot print job: %w", err) }', '\tfileName := file.Name()', '\tif _, err := file.Write(message); err != nil { _ = file.Close(); _ = os.Remove(fileName); return fmt.Errorf("failed to write Niimbot print job: %w", err) }', '\tif err := file.Close(); err != nil { _ = os.Remove(fileName); return fmt.Errorf("failed to close Niimbot print job: %w", err) }', '\tw.Header().Set("Content-Type", "text/plain; charset=utf-8")', '\tw.WriteHeader(http.StatusAccepted)', '\t_, err = w.Write([]byte("Niimbot print job queued"))', '\treturn err', "}", ""
+].join("\n") + "\n";
+fs.writeFileSync(path.join(root, "backend/app/api/handlers/v1/niimbot_label_output.go"), goFile, "utf8");
+
+const testFile = [
+  "package v1", "", "import (", '\t"encoding/json"', '\t"testing"', "", '\t"github.com/sysadminsmedia/homebox/backend/internal/data/repo"', ")", "",
+  "func TestSplitNiimbotLocation(t *testing.T) {", '\tgot := splitNiimbotLocation([]string{"Magazyn", "Regał", "Półka"})', '\twant := niimbotLocationFields{Warehouse: "Magazyn", Rack: "Regał", Shelf: "Półka"}', '\tif got != want { t.Fatalf("got %#v, want %#v", got, want) }', "}", "",
+  "func TestBuildNiimbotPrintMessage(t *testing.T) {", '\titem := repo.EntityOut{AssetID: repo.AssetID(123456), EntitySummary: repo.EntitySummary{Name: "Sterownik"}}', '\traw, err := buildNiimbotPrintMessage(item, "https://homebox.example/item/abc", []string{"Magazyn", "Regał", "Półka"})', '\tif err != nil { t.Fatal(err) }', '\tvar message niimbotPrintMessage', '\tif err := json.Unmarshal(raw, &message); err != nil { t.Fatal(err) }', '\tif message.Width != 384 || message.Height != 240 || len(message.Payload) != 2 { t.Fatalf("unexpected canvas/payload: %#v", message) }', '\tif message.Payload[0].Type != "qrcode" || message.Payload[0].Data != "https://homebox.example/item/abc" { t.Fatalf("unexpected QR: %#v", message.Payload[0]) }', '\tif message.Payload[1].Type != "new_multiline" || message.Payload[1].Value != "123-456\\nSterownik\\nMagazyn\\nRegał\\nPółka" { t.Fatalf("unexpected text: %#v", message.Payload[1]) }', "}", ""
+].join("\n") + "\n";
+fs.writeFileSync(path.join(root, "backend/app/api/handlers/v1/niimbot_label_output_test.go"), testFile, "utf8");

@@ -1,6 +1,6 @@
 ---
 name: Homebox
-version: 0.26.3
+version: 0.26.4
 image: ghcr.io/kf042020/homebox
 slug: homebox
 description: Inventory and organization system for the things in your home
@@ -36,6 +36,8 @@ options:
   mqtt_host: ""
   mqtt_port: 1883
   mqtt_topic: homebox/labels
+  niimbot_enabled: false
+  niimbot_mqtt_topic: homebox/labels/niimbot
   mqtt_username: ""
   mqtt_password: ""
   ssl: false
@@ -58,6 +60,8 @@ schema:
   mqtt_host: str
   mqtt_port: port
   mqtt_topic: str
+  niimbot_enabled: bool
+  niimbot_mqtt_topic: str
   mqtt_username: str?
   mqtt_password: password?
   smtp_host: str?
