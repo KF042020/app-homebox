@@ -73,6 +73,8 @@ RUN \
         /usr/src/homebox/backend/app/api/static/public/ \
     \
     && cd /usr/src/homebox/backend \
+    && CGO_ENABLED=0 go test ./app/api/handlers/v1 -run \
+        "TestSplitNiimbotLocation|TestBuildNiimbotPrintMessage" \
     && CGO_ENABLED=0 GOOS=linux GOARCH="${ARCH}" go build \
         -trimpath \
         -ldflags "-s -w -I ${INTERPRETER} -X main.version=v${HOMEBOX_VERSION}" \
