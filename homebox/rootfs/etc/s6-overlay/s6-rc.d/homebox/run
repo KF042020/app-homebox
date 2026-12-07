@@ -89,6 +89,14 @@ if [ "$(bashio::config 'niimbot_enabled' 'false')" = "true" ] && [ -n "$(bashio:
 fi
 export HBOX_LABEL_MAKER_NIIMBOT_ENABLED
 
+# Niimbot label layout settings (all distances are in pixels).
+HBOX_LABEL_MAKER_NIIMBOT_QR_LEFT="$(bashio::config 'niimbot_qr_left' '8')"
+HBOX_LABEL_MAKER_NIIMBOT_QR_TOP="$(bashio::config 'niimbot_qr_top' '12')"
+HBOX_LABEL_MAKER_NIIMBOT_TEXT_GAP="$(bashio::config 'niimbot_text_gap' '8')"
+HBOX_LABEL_MAKER_NIIMBOT_TEXT_VERTICAL_GAP="$(bashio::config 'niimbot_text_vertical_gap' '6')"
+export HBOX_LABEL_MAKER_NIIMBOT_QR_LEFT HBOX_LABEL_MAKER_NIIMBOT_QR_TOP
+export HBOX_LABEL_MAKER_NIIMBOT_TEXT_GAP HBOX_LABEL_MAKER_NIIMBOT_TEXT_VERTICAL_GAP
+
 # Without these, a forgotten password has no way out of the house.
 if bashio::config.has_value 'smtp_host'; then
     HBOX_MAILER_HOST=$(bashio::config 'smtp_host')
