@@ -68,6 +68,18 @@ configuration:
   niimbot_mqtt_topic:
     name: Niimbot MQTT topic
     description: Topic receiving one-shot JSON print jobs for the Niimbot integration. Messages are not retained.
+  niimbot_qr_left:
+    name: Niimbot QR left offset (px)
+    description: Horizontal distance from the left edge of the label to the QR code.
+  niimbot_qr_top:
+    name: Niimbot QR top offset (px)
+    description: Vertical distance from the top edge of the label to the QR code.
+  niimbot_text_gap:
+    name: Niimbot text gap after QR (px)
+    description: Horizontal gap between the right edge of the QR code and the text column.
+  niimbot_text_vertical_gap:
+    name: Niimbot vertical gap between text rows (px)
+    description: Vertical spacing between the five text rows. This controls the gap between text boxes, not the top position of the text column.
   mqtt_username:
     name: MQTT username
     description: Optional broker username.
