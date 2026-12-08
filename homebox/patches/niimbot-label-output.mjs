@@ -123,6 +123,36 @@ replaceExactly(
   "beta-specific authentication cookies",
 );
 
+replaceExactly(
+  "backend/app/api/handlers/v1/v1_ctrl_auth.go",
+  [
+    '	cookieNameToken    = "hb.auth.token"',
+    '	cookieNameRemember = "hb.auth.remember"',
+    '	cookieNameSession  = "hb.auth.session"',
+  ].join("\n"),
+  [
+    '	cookieNameToken            = "hb.auth.token.homebox-niimbot-test"',
+    '	cookieNameRemember         = "hb.auth.remember.homebox-niimbot-test"',
+    '	cookieNameSession          = "hb.auth.session.homebox-niimbot-test"',
+    '	cookieNameAttachmentToken  = "hb.auth.attachment_token.homebox-niimbot-test"',
+  ].join("\n"),
+  "beta-specific backend authentication cookies",
+);
+
+replaceExactly(
+  "backend/app/api/handlers/v1/v1_ctrl_auth.go",
+  '			Name:     "hb.auth.attachment_token",\n			Value:    attachmentToken,',
+  '			Name:     cookieNameAttachmentToken,\n			Value:    attachmentToken,',
+  "attachment token cookie creation",
+);
+
+replaceExactly(
+  "backend/app/api/handlers/v1/v1_ctrl_auth.go",
+  '		Name:     "hb.auth.attachment_token",\n		Value:    "",',
+  '		Name:     cookieNameAttachmentToken,\n		Value:    "",',
+  "attachment token cookie deletion",
+);
+
 const labelMakerPath = "frontend/components/global/LabelMaker.vue";
 replaceExactly(
   labelMakerPath,
@@ -382,6 +412,13 @@ const testFile =
     "",
     '\t"github.com/sysadminsmedia/homebox/backend/internal/data/repo"',
     ")",
+    "",
+    "func TestNiimbotAuthCookieNamesAreIsolated(t *testing.T) {",
+    '\twant := []string{"hb.auth.token.homebox-niimbot-test", "hb.auth.remember.homebox-niimbot-test", "hb.auth.session.homebox-niimbot-test", "hb.auth.attachment_token.homebox-niimbot-test"}',
+    '\tgot := []string{cookieNameToken, cookieNameRemember, cookieNameSession, cookieNameAttachmentToken}',
+    '\tif len(got) != len(want) { t.Fatalf("got %d cookie names, want %d", len(got), len(want)) }',
+    '\tfor i := range want { if got[i] != want[i] { t.Errorf("cookie %d = %q, want %q", i, got[i], want[i]) } }',
+    "}",
     "",
     "func TestSplitNiimbotLocation(t *testing.T) {",
     '\tgot := splitNiimbotLocation([]string{"Magazyn", "Regał", "Półka"})',
