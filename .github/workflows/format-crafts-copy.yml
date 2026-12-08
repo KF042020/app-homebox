@@ -1,0 +1,34 @@
+name: Format Crafts confirmation text
+
+on:
+  push:
+    branches:
+      - test/niimbot-b1
+    paths:
+      - .github/workflows/format-crafts-copy.yml
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    name: Format localization patch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Format localization patch
+        run: npx --yes prettier@3.10.2 --write homebox/patches/labelmaker-localization.mjs
+
+      - name: Commit formatted patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add homebox/patches/labelmaker-localization.mjs
+          if git diff --cached --quiet; then
+            echo "Localization patch is already formatted."
+            exit 0
+          fi
+          git commit -m "Format Crafts&Co localization patch"
+          git push
