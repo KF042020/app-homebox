@@ -61,13 +61,13 @@ configuration:
     description: MQTT broker TCP port, usually 1883.
   mqtt_topic:
     name: MQTT topic
-    description: Topic receiving the retained PNG image for the existing Crafts&Co workflow.
+    description: Topic receiving retained PNG images for Crafts&Co. It must differ from the Niimbot MQTT topic.
   niimbot_enabled:
     name: Enable Niimbot output
     description: Show a separate Niimbot print action in Homebox and publish structured label data to MQTT.
   niimbot_mqtt_topic:
     name: Niimbot MQTT topic
-    description: Topic receiving one-shot JSON print jobs for the Niimbot integration. Messages are not retained.
+    description: Topic receiving one-shot JSON print jobs for the Niimbot integration. Messages are not retained. It must differ from the Crafts&Co MQTT topic.
   niimbot_qr_left:
     name: Niimbot QR left offset (px)
     description: Horizontal distance from the left edge of the label to the QR code.
