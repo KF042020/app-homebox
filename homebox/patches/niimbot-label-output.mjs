@@ -19,13 +19,39 @@ replaceExactly("backend/app/api/handlers/v1/controller.go",
   '\t\t\tLabelPrinting:     ctrl.config.LabelMaker.PrintCommand != nil,\n\t\t\tOIDC: OIDCStatus{',
   '\t\t\tLabelPrinting:     ctrl.config.LabelMaker.PrintCommand != nil,\n\t\t\tNiimbotPrinting:   os.Getenv("HBOX_LABEL_MAKER_NIIMBOT_ENABLED") == "true",\n\t\t\tOIDC: OIDCStatus{', "status value");
 
+replaceExactly("backend/app/api/handlers/v1/v1_ctrl_labelmaker.go",
+  "func generateOrPrint(ctrl *V1Controller, w http.ResponseWriter, r *http.Request, title string, description string, url string) error {",
+  [
+    "func buildLabelURL(r *http.Request, baseURL, routePath string) string {",
+    '\tingressPath := strings.TrimRight(strings.TrimSpace(r.Header.Get("X-Homebox-Ingress-Path")), "/")',
+    '\tbaseURL = strings.TrimRight(baseURL, "/")',
+    '\tif ingressPath != "" && !strings.HasSuffix(baseURL, ingressPath) {',
+    '\t\tbaseURL += ingressPath',
+    '\t}',
+    '\treturn baseURL + "/" + strings.TrimLeft(routePath, "/")',
+    "}",
+    "",
+    "func generateOrPrint(ctrl *V1Controller, w http.ResponseWriter, r *http.Request, title string, description string, url string) error {",
+  ].join("\n"), "Ingress-aware label URL helper");
+
+replaceExactly("backend/app/api/handlers/v1/v1_ctrl_labelmaker.go",
+  [
+    '\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)',
+    '\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, fmt.Sprintf("%s/location/%s", hbURL, location.ID))',
+  ].join("\n"),
+  [
+    '\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)',
+    '\t\tlabelURL := buildLabelURL(r, hbURL, fmt.Sprintf("/location/%s", location.ID))',
+    '\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, labelURL)',
+  ].join("\n"), "location label URL");
+
 const itemBefore = [
   '\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)',
   '\t\treturn generateOrPrint(ctrl, w, r, item.Name, description, fmt.Sprintf("%s/item/%s", hbURL, item.ID))',
 ].join("\n");
 const itemAfter = [
   '\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)',
-  '\t\tlabelURL := fmt.Sprintf("%s/item/%s", hbURL, item.ID)',
+  '\t\tlabelURL := buildLabelURL(r, hbURL, fmt.Sprintf("/item/%s", item.ID))',
   '\t\tif niimbotPrintRequested(r) {',
   '\t\t\treturn ctrl.queueNiimbotLabel(w, auth, item, labelURL)',
   '\t\t}',
@@ -39,7 +65,7 @@ const assetBefore = [
 ].join("\n");
 const assetAfter = [
   '\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)',
-  '\t\tlabelURL := fmt.Sprintf("%s/a/%s", hbURL, item.Items[0].AssetID.String())',
+  '\t\tlabelURL := buildLabelURL(r, hbURL, fmt.Sprintf("/a/%s", item.Items[0].AssetID.String()))',
   '\t\tif niimbotPrintRequested(r) {',
   '\t\t\tniimbotItem, err := ctrl.repo.Entities.GetOneByGroup(auth, auth.GID, item.Items[0].ID)',
   '\t\t\tif err != nil { return err }',
@@ -52,6 +78,16 @@ replaceExactly("backend/app/api/handlers/v1/v1_ctrl_labelmaker.go", assetBefore,
 replaceExactly("frontend/lib/api/types/data-contracts.ts",
   "  labelPrinting: boolean;\n  latest: Latest;",
   "  labelPrinting: boolean;\n  niimbotPrinting: boolean;\n  latest: Latest;", "frontend status type");
+replaceExactly("frontend/composables/use-auth-context.ts",
+  [
+    '  private static readonly cookieTokenKey = "hb.auth.session";',
+    '  private static readonly cookieAttachmentTokenKey = "hb.auth.attachment_token";',
+  ].join("\n"),
+  [
+    '  private static readonly cookieTokenKey = "hb.auth.session.homebox-niimbot-test";',
+    '  private static readonly cookieAttachmentTokenKey = "hb.auth.attachment_token.homebox-niimbot-test";',
+  ].join("\n"), "beta-specific authentication cookies");
+
 const labelMakerPath = "frontend/components/global/LabelMaker.vue";
 replaceExactly(labelMakerPath,
   "  const serverPrinting = ref(false);",
@@ -154,7 +190,7 @@ const goFile = [
 fs.writeFileSync(path.join(root, "backend/app/api/handlers/v1/niimbot_label_output.go"), goFile, "utf8");
 
 const testFile = [
-  "package v1", "", "import (", '\t"encoding/json"', '\t"testing"', "", '\t"github.com/sysadminsmedia/homebox/backend/internal/data/repo"', ")", "",
+  "package v1", "", "import (", '\t"encoding/json"', '\t"net/http/httptest"', '\t"testing"', "", '\t"github.com/sysadminsmedia/homebox/backend/internal/data/repo"', ")", "",
   "func TestSplitNiimbotLocation(t *testing.T) {", '\tgot := splitNiimbotLocation([]string{"Magazyn", "Regał", "Półka"})', '\twant := niimbotLocationFields{Warehouse: "Magazyn", Rack: "Regał", Shelf: "Półka"}', '\tif got != want { t.Fatalf("got %#v, want %#v", got, want) }', "}", "",
   "func TestBuildNiimbotPrintMessage(t *testing.T) {",
   '\titem := repo.EntityOut{AssetID: repo.AssetID(123456), EntitySummary: repo.EntitySummary{Name: "Sterownik"}}',
@@ -194,6 +230,26 @@ const testFile = [
   '\titem := repo.EntityOut{AssetID: repo.AssetID(123456), EntitySummary: repo.EntitySummary{Name: "Sterownik"}}',
   '\tlayout := niimbotLayoutOptions{QRLeft: 8, QRTop: 13, TextGap: 8, TextVerticalGap: 6}',
   '\tif _, err := buildNiimbotPrintMessage(item, "https://homebox.example/item/abc", nil, layout); err == nil { t.Fatal("expected out-of-range QR top offset to be rejected") }',
+  "}", "",
+  "func TestBuildLabelURLIncludesIngressPath(t *testing.T) {",
+  '\trequest := httptest.NewRequest("GET", "https://ha.example/api/hassio_ingress/abc/api/v1/labelmaker/item/1", nil)',
+  '\trequest.Header.Set("X-Homebox-Ingress-Path", "/api/hassio_ingress/abc")',
+  '\tgot := buildLabelURL(request, "https://ha.example", "/item/123")',
+  '\twant := "https://ha.example/api/hassio_ingress/abc/item/123"',
+  '\tif got != want { t.Fatalf("got %q, want %q", got, want) }',
+  "}", "",
+  "func TestBuildLabelURLDoesNotDuplicateConfiguredIngressPath(t *testing.T) {",
+  '\trequest := httptest.NewRequest("GET", "https://ha.example/api/hassio_ingress/abc/api/v1/labelmaker/item/1", nil)',
+  '\trequest.Header.Set("X-Homebox-Ingress-Path", "/api/hassio_ingress/abc/")',
+  '\tgot := buildLabelURL(request, "https://ha.example/api/hassio_ingress/abc/", "/item/123")',
+  '\twant := "https://ha.example/api/hassio_ingress/abc/item/123"',
+  '\tif got != want { t.Fatalf("got %q, want %q", got, want) }',
+  "}", "",
+  "func TestBuildLabelURLForDirectAccess(t *testing.T) {",
+  '\trequest := httptest.NewRequest("GET", "https://homebox.example/api/v1/labelmaker/item/1", nil)',
+  '\tgot := buildLabelURL(request, "https://homebox.example", "/item/123")',
+  '\twant := "https://homebox.example/item/123"',
+  '\tif got != want { t.Fatalf("got %q, want %q", got, want) }',
   "}", "",
   "func TestNiimbotLayoutOptionsFromEnv(t *testing.T) {",
   '\tt.Setenv("HBOX_LABEL_MAKER_NIIMBOT_QR_LEFT", "3")',
