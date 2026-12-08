@@ -73,7 +73,7 @@ configuration:
     description: Horizontal distance from the left edge of the label to the QR code.
   niimbot_qr_top:
     name: Niimbot QR offset below item name (px)
-    description: Vertical offset of the QR code below the full-width item-name header.
+    description: Vertical offset of the QR code below the full-width item-name header. The allowed range is 0–12 px.
   niimbot_text_gap:
     name: Niimbot text gap after QR (px)
     description: Horizontal gap between the right edge of the QR code and the text column.
