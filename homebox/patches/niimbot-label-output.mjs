@@ -107,7 +107,7 @@ const goFile = [
   "package v1", "", "import (",
   '\t"encoding/json"', '\t"fmt"', '\t"net/http"', '\t"os"', '\t"path/filepath"', '\t"strconv"', '\t"strings"',
   "", '\t"github.com/google/uuid"', '\t"github.com/sysadminsmedia/homebox/backend/internal/core/services"', '\t"github.com/sysadminsmedia/homebox/backend/internal/data/repo"', '\t"github.com/sysadminsmedia/homebox/backend/internal/sys/validate"', ")","",
-  "const (", '\tniimbotPrintDirectory = \"/data/homebox/labels/niimbot\"', '\tniimbotCanvasWidth = 384', '\tniimbotCanvasHeight = 240', '\tniimbotQRSize = 186', '\tniimbotQRBaseY = 40', '\tniimbotTitleX = 8', '\tniimbotTitleY = 4', '\tniimbotTitleWidth = niimbotCanvasWidth - 16', '\tniimbotTitleHeight = 36', '\tniimbotTextStartY = 52', '\tniimbotTextRowHeight = 38', '\tniimbotTextRightMargin = 8', ")"
+  "const (", '\tniimbotPrintDirectory = \"/data/homebox/labels/niimbot\"', '\tniimbotCanvasWidth = 384', '\tniimbotCanvasHeight = 240', '\tniimbotQRSize = 186', '\tniimbotQRBaseY = 40', '\tniimbotTitleX = 8', '\tniimbotTitleY = 4', '\tniimbotTitleWidth = niimbotCanvasWidth - 16', '\tniimbotTitleHeight = 36', '\tniimbotTextStartY = 52', '\tniimbotTextRowHeight = 38', '\tniimbotTextRightMargin = 8', ")",
   "type niimbotLocationFields struct {", '\tWarehouse string', '\tRack string', '\tShelf string', "}", "",
   "type niimbotPayloadElement struct {",
   '\tType string `json:"type"`', '\tX int `json:"x"`', '\tY int `json:"y"`', '\tData string `json:"data,omitempty"`', '\tValue string `json:"value,omitempty"`', '\tWidth int `json:"width,omitempty"`', '\tHeight int `json:"height,omitempty"`', '\tSize int `json:"size,omitempty"`', '\tEclevel string `json:"eclevel,omitempty"`', '\tFit string `json:"fit,omitempty"`', '\tMinSize int `json:"min_size,omitempty"`', '\tMaxLines int `json:"max_lines,omitempty"`', '\tAlign string `json:"align,omitempty"`', '\tVAlign string `json:"valign,omitempty"`', '\tPadding int `json:"padding,omitempty"`', '\tColor string `json:"color,omitempty"`', "}", "",
@@ -204,4 +204,4 @@ const testFile = [
   '\tif got := niimbotLayoutOptionsFromEnv(); got != want { t.Fatalf("got %#v, want %#v", got, want) }',
   "}", ""
 ].join("\n") + "\n";
-;
+fs.writeFileSync(path.join(root, "backend/app/api/handlers/v1/niimbot_label_output_test.go"), testFile, "utf8");
