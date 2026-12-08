@@ -10,7 +10,7 @@ function replaceExactly(file, before, after, description) {
 
   if (count !== 1) {
     throw new Error(
-      `Label-maker localization patch expected exactly one occurrence of "${description}" in ${file}, found ${count}`
+      `Label-maker localization patch expected exactly one occurrence of "${description}" in ${file}, found ${count}`,
     );
   }
 
@@ -32,58 +32,84 @@ replaceExactly(
  }
 
  func generateOrPrint(ctrl *V1Controller, w http.ResponseWriter, r *http.Request, title string, description string, url string) error {`,
-  "labelText helper insertion"
+  "labelText helper insertion",
 );
 
 replaceExactly(
   "backend/app/api/handlers/v1/v1_ctrl_labelmaker.go",
   'return generateOrPrint(ctrl, w, r, location.Name, "Homebox Location", fmt.Sprintf("%s/location/%s", hbURL, location.ID))',
   'description := labelText(r, "locationDescription", "Homebox Location")\n\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, fmt.Sprintf("%s/location/%s", hbURL, location.ID))',
-  "location label description"
+  "location label description",
 );
 
 replaceExactly(
   "backend/app/api/handlers/v1/v1_ctrl_labelmaker.go",
   'description += fmt.Sprintf("\\nLocation: %s", item.Parent.Name)',
   'description += fmt.Sprintf("\\n%s: %s", labelText(r, "locationLabel", "Location"), item.Parent.Name)',
-  "item location prefix"
+  "item location prefix",
 );
 
 replaceExactly(
   "backend/app/api/handlers/v1/v1_ctrl_labelmaker.go",
   'description += fmt.Sprintf("\\nLocation: %s", item.Items[0].Parent.Name)',
   'description += fmt.Sprintf("\\n%s: %s", labelText(r, "locationLabel", "Location"), item.Items[0].Parent.Name)',
-  "asset location prefix"
+  "asset location prefix",
 );
 
 // Pass translations from the currently selected UI language.
 replaceExactly(
   "frontend/components/global/LabelMaker.vue",
   `    if (props.type === "item" || props.type === "entity") {
-      return route(` + "`/labelmaker/entity/${props.id}`, params);" + `
+      return route(` +
+    "`/labelmaker/entity/${props.id}`, params);" +
+    `
     } else if (props.type === "location") {
-      return route(` + "`/labelmaker/location/${props.id}`, params);" + `
+      return route(` +
+    "`/labelmaker/location/${props.id}`, params);" +
+    `
     } else if (props.type === "asset") {
-      return route(` + "`/labelmaker/asset/${props.id}`, params);" + `
+      return route(` +
+    "`/labelmaker/asset/${props.id}`, params);" +
+    `
     } else {`,
   `    // The backend has no translations of its own, so pass the user's selected language.
     if (props.type === "item" || props.type === "entity") {
       params.locationLabel = t("components.global.label_maker.location_label");
-      return route(` + "`/labelmaker/entity/${props.id}`, params);" + `
+      return route(` +
+    "`/labelmaker/entity/${props.id}`, params);" +
+    `
     } else if (props.type === "location") {
       params.locationDescription = t("components.global.label_maker.location_description");
-      return route(` + "`/labelmaker/location/${props.id}`, params);" + `
+      return route(` +
+    "`/labelmaker/location/${props.id}`, params);" +
+    `
     } else if (props.type === "asset") {
       params.locationLabel = t("components.global.label_maker.location_label");
-      return route(` + "`/labelmaker/asset/${props.id}`, params);" + `
+      return route(` +
+    "`/labelmaker/asset/${props.id}`, params);" +
+    `
     } else {`,
-  "frontend label URL generation"
+  "frontend label URL generation",
 );
 
 // Keep label-specific wording separate from the general UI term "Lokalizacja".
 for (const [file, values] of [
-  ["frontend/locales/en.json", { location_label: "Location", location_description: "Homebox Location", server_print: "Print on Crafts&Co" }],
-  ["frontend/locales/pl.json", { location_label: "Miejsce", location_description: "Miejsce", server_print: "Drukuj na Crafts&Co" }],
+  [
+    "frontend/locales/en.json",
+    {
+      location_label: "Location",
+      location_description: "Homebox Location",
+      server_print: "Print on Crafts&Co",
+    },
+  ],
+  [
+    "frontend/locales/pl.json",
+    {
+      location_label: "Miejsce",
+      location_description: "Miejsce",
+      server_print: "Drukuj na Crafts&Co",
+    },
+  ],
 ]) {
   const fullPath = path.join(root, file);
   const locale = JSON.parse(fs.readFileSync(fullPath, "utf8"));
@@ -95,7 +121,10 @@ for (const [file, values] of [
 }
 
 // Regression tests for translated text and English fallback behavior.
-const testPath = path.join(root, "backend/app/api/handlers/v1/v1_ctrl_labelmaker_test.go");
+const testPath = path.join(
+  root,
+  "backend/app/api/handlers/v1/v1_ctrl_labelmaker_test.go",
+);
 fs.writeFileSync(
   testPath,
   `package v1
@@ -160,5 +189,5 @@ func TestLabelText(t *testing.T) {
  }
 }
 `,
-  "utf8"
+  "utf8",
 );
