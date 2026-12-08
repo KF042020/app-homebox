@@ -215,7 +215,7 @@ image. All four settings use pixels and take effect after restarting the app:
 | Option                      | Default | Allowed range | Purpose                                     |
 | --------------------------- | ------: | ------------: | ------------------------------------------- |
 | `niimbot_qr_left`           |       8 |          0–80 | QR code distance from the left edge         |
-| `niimbot_qr_top`            |      12 |           0–12 | QR offset below the item-name header        |
+| `niimbot_qr_top`            |      12 |          0–12 | QR offset below the item-name header        |
 | `niimbot_text_gap`          |       8 |          0–40 | Gap between the QR code and the text column |
 | `niimbot_text_vertical_gap` |       6 |           0–9 | Gap between successive text rows            |
 
