@@ -295,6 +295,7 @@ different Homebox installation rather than restoring this app where it stands.
 
 ## Known quirks
 
+- This test build uses separate authentication cookie names from the production Homebox app. Log in to the beta once after updating; the production and beta browser sessions are then independent.
 - QR codes printed from the Ingress panel include the Home Assistant Ingress
   path. Opening them still requires a valid Home Assistant session and an
   Ingress token that is currently accepted. For links that must work outside
