@@ -4,6 +4,9 @@ server {
     include /etc/nginx/includes/server_params.conf;
     include /etc/nginx/includes/proxy_params.conf;
 
+    # Pass Ingress's path to the backend so QR links can point back into this app.
+    proxy_set_header X-Homebox-Ingress-Path $http_x_ingress_path;
+
     # Homebox answers every request with "X-Frame-Options: DENY", which no
     # iframe survives, and an Ingress panel is an iframe. It is replaced with
     # SAMEORIGIN, which is exactly as far as it needs to go: Ingress serves
