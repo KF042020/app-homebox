@@ -56,14 +56,10 @@ replaceExactly(
 
 replaceExactly(
   "backend/app/api/handlers/v1/v1_ctrl_labelmaker.go",
+  '\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, fmt.Sprintf("%s/location/%s", hbURL, location.ID))',
   [
-    "\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)",
-    '\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, fmt.Sprintf("%s/location/%s", hbURL, location.ID))',
-  ].join("\n"),
-  [
-    "\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)",
     '\t\tlabelURL := buildLabelURL(r, hbURL, fmt.Sprintf("/location/%s", location.ID), ctrl.config.Options.Hostname == "")',
-    "\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, labelURL)",
+    '\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, labelURL)',
   ].join("\n"),
   "location label URL",
 );
