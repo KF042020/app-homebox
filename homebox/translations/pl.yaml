@@ -9,7 +9,7 @@ configuration:
     name: Adres bazowy (URL)
     description: >-
       Zewnętrzny adres dodatku, na przykład
-      \`https://homebox.example.com\`. Jest używany w linkach wysyłanych przez
+      `https://homebox.example.com`. Jest używany w linkach wysyłanych przez
       Homebox w wiadomościach e-mail. Pozostaw puste, jeśli korzystasz wyłącznie
       z sieci lokalnej i nie wysyłasz wiadomości z Homeboxa.
   allow_registration:
@@ -110,10 +110,10 @@ configuration:
       do dodatku. To ustawienie nie wpływa na usługę Ingress.
   certfile:
     name: Plik certyfikatu
-    description: Plik certyfikatu SSL. Musi znajdować się w katalogu \`/ssl/\`.
+    description: Plik certyfikatu SSL. Musi znajdować się w katalogu `/ssl/`.
   keyfile:
     name: Plik klucza prywatnego
-    description: Plik klucza prywatnego SSL. Musi znajdować się w katalogu \`/ssl/\`.
+    description: Plik klucza prywatnego SSL. Musi znajdować się w katalogu `/ssl/`.
 network:
   7745/tcp: >-
     Interfejs WWW i API. Nie jest wymagany dla Ingress. Udostępnij ten port,
