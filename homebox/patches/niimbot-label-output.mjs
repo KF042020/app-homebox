@@ -59,7 +59,7 @@ replaceExactly(
   '\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, fmt.Sprintf("%s/location/%s", hbURL, location.ID))',
   [
     '\t\tlabelURL := buildLabelURL(r, hbURL, fmt.Sprintf("/location/%s", location.ID), ctrl.config.Options.Hostname == "")',
-    '\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, labelURL)',
+    "\t\treturn generateOrPrint(ctrl, w, r, location.Name, description, labelURL)",
   ].join("\n"),
   "location label URL",
 );
