@@ -61,13 +61,13 @@ configuration:
     description: Port TCP brokera MQTT, zwykle 1883.
   mqtt_topic:
     name: Temat MQTT
-    description: Temat odbierający obraz PNG etykiety dla dotychczasowego mechanizmu Crafts&Co.
+    description: Temat odbierający zachowywane obrazy PNG dla Crafts&Co. Musi być inny niż temat MQTT dla Niimbot.
   niimbot_enabled:
     name: Włącz drukowanie na Niimbot
     description: Pokazuje osobną akcję drukowania na Niimbot w Homeboxie i publikuje dane etykiety przez MQTT.
   niimbot_mqtt_topic:
     name: Temat MQTT dla Niimbot
-    description: Temat odbierający jednorazowe zadania drukowania JSON dla integracji Niimbot. Wiadomości nie są zachowywane przez brokera.
+    description: Temat odbierający jednorazowe zadania drukowania JSON dla integracji Niimbot. Wiadomości nie są zachowywane przez brokera. Musi być inny niż temat MQTT dla Crafts&Co.
   niimbot_qr_left:
     name: Odstęp kodu QR od lewej krawędzi (px)
     description: Pozioma odległość lewej krawędzi etykiety od kodu QR.
