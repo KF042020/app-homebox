@@ -202,7 +202,9 @@ broker. Use a broker reachable from the Home Assistant add-on network.
 
 Enable **Enable Niimbot output** and set the separate `niimbot_mqtt_topic`.
 It reuses the MQTT broker connection above but does not change the existing
-Crafts&Co PNG topic. Each click on **Print on Niimbot** publishes a one-shot,
+Crafts&Co PNG topic. The Crafts&Co PNG topic and the Niimbot JSON topic must
+be different; the app stops the affected publisher and logs an error if they
+are configured to the same topic. Each click on **Print on Niimbot** publishes a one-shot,
 non-retained JSON print job. The message uses a 384 × 240 px printable canvas for a nominal
 50 × 30 mm B1 roll. The 384 px width is the B1 printhead limit (about 48 mm
 at 203 DPI), so the full nominal roll width is not used. The layout places the item name first, in a full-width header that can use
@@ -293,11 +295,11 @@ different Homebox installation rather than restoring this app where it stands.
 
 ## Known quirks
 
-- The QR codes on printed labels carry the address the browser was at when you
-  printed them. From the Ingress panel that is a Home Assistant address, which
-  needs an active Home Assistant session in whatever scans it, and a phone
-  camera pointed at a box in the loft usually has none. Print labels through
-  [direct access](#direct-access) when you want them to work from anything.
+- QR codes printed from the Ingress panel include the Home Assistant Ingress
+  path. Opening them still requires a valid Home Assistant session and an
+  Ingress token that is currently accepted. For links that must work outside
+  an authenticated Home Assistant session, use [direct access](#direct-access)
+  and configure a stable `base_url` before printing.
 - Homebox cannot be installed as a progressive web app, and this build ships no
   service worker. A service worker registered under an Ingress path caches an
   app that is not where it thinks it is, which goes wrong in ways that are hard
