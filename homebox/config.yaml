@@ -1,6 +1,6 @@
 ---
 name: Homebox Niimbot B1 Test
-version: "0.26.4-beta.4"
+version: "0.26.4-beta.5"
 image: ghcr.io/kf042020/homebox
 slug: homebox-niimbot-test
 description: Isolated test build of Homebox with Niimbot B1 label output.
