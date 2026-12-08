@@ -142,7 +142,7 @@ replaceExactly(
 replaceExactly(
   "backend/app/api/handlers/v1/v1_ctrl_auth.go",
   '			Name:     "hb.auth.attachment_token",\n			Value:    attachmentToken,',
-  '			Name:     cookieNameAttachmentToken,\n			Value:    attachmentToken,',
+  "			Name:     cookieNameAttachmentToken,\n			Value:    attachmentToken,",
   "attachment token cookie creation",
 );
 
@@ -415,7 +415,7 @@ const testFile =
     "",
     "func TestNiimbotAuthCookieNamesAreIsolated(t *testing.T) {",
     '\twant := []string{"hb.auth.token.homebox-niimbot-test", "hb.auth.remember.homebox-niimbot-test", "hb.auth.session.homebox-niimbot-test", "hb.auth.attachment_token.homebox-niimbot-test"}',
-    '\tgot := []string{cookieNameToken, cookieNameRemember, cookieNameSession, cookieNameAttachmentToken}',
+    "\tgot := []string{cookieNameToken, cookieNameRemember, cookieNameSession, cookieNameAttachmentToken}",
     '\tif len(got) != len(want) { t.Fatalf("got %d cookie names, want %d", len(got), len(want)) }',
     '\tfor i := range want { if got[i] != want[i] { t.Errorf("cookie %d = %q, want %q", i, got[i], want[i]) } }',
     "}",
