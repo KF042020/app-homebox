@@ -205,9 +205,9 @@ It reuses the MQTT broker connection above but does not change the existing
 Crafts&Co PNG topic. Each click on **Print on Niimbot** publishes a one-shot,
 non-retained JSON print job. The message uses a 384 × 240 px printable canvas for a nominal
 50 × 30 mm B1 roll. The 384 px width is the B1 printhead limit (about 48 mm
-at 203 DPI), so the full nominal roll width is not used. The layout places a
-large QR code on the left and five text rows on the right (asset ID, item name,
-warehouse, rack, and shelf).
+at 203 DPI), so the full nominal roll width is not used. The layout places the item name first, in a full-width header that can use
+up to two lines. Below it, a 186 × 186 px QR code sits on the left, while
+four rows on the right show the asset ID, warehouse, rack, and shelf.
 
 The layout can be adjusted in the app configuration without rebuilding the
 image. All four settings use pixels and take effect after restarting the app:
@@ -215,12 +215,13 @@ image. All four settings use pixels and take effect after restarting the app:
 | Option                      | Default | Allowed range | Purpose                                     |
 | --------------------------- | ------: | ------------: | ------------------------------------------- |
 | `niimbot_qr_left`           |       8 |          0–80 | QR code distance from the left edge         |
-| `niimbot_qr_top`            |      12 |          0–26 | QR code distance from the top edge          |
+| `niimbot_qr_top`            |      12 |           0–14 | QR offset below the item-name header        |
 | `niimbot_text_gap`          |       8 |          0–40 | Gap between the QR code and the text column |
 | `niimbot_text_vertical_gap` |       6 |           0–9 | Gap between successive text rows            |
 
-The defaults reproduce the original 384 × 240 layout. The text column keeps
-its own top position; changing the QR top offset moves only the QR code.
+The defaults place the QR below the two-line title area. The QR top offset
+moves only the QR code; the right-hand text column retains its own top position.
+The QR size is reduced from 214 px to 186 px to make room for the full-width name.
 
 Create an automation in Home Assistant that listens to the configured topic
 and calls `niimbot.print`. Replace the device ID below with the one belonging
