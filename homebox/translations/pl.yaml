@@ -1,0 +1,121 @@
+---
+configuration:
+  log_level:
+    name: Poziom logowania
+    description: >-
+      Określa szczegółowość logów dodatku. Bardziej szczegółowe poziomy mogą
+      pomóc podczas diagnozowania nieznanych problemów.
+  base_url:
+    name: Adres bazowy (URL)
+    description: >-
+      Zewnętrzny adres dodatku, na przykład
+      \`https://homebox.example.com\`. Jest używany w linkach wysyłanych przez
+      Homebox w wiadomościach e-mail. Pozostaw puste, jeśli korzystasz wyłącznie
+      z sieci lokalnej i nie wysyłasz wiadomości z Homeboxa.
+  allow_registration:
+    name: Zezwalaj na rejestrację
+    description: >-
+      Pozwala każdemu, kto ma dostęp do Homeboxa, utworzyć konto. Opcja musi
+      być włączona podczas tworzenia pierwszego konta. Później ją wyłącz
+      i zapraszaj pozostałych użytkowników z poziomu Homeboxa.
+  auto_increment_asset_id:
+    name: Automatyczne numery przedmiotów
+    description: >-
+      Automatycznie nadaje każdemu nowemu przedmiotowi kolejny numer. Numery
+      te są umieszczane na drukowanych etykietach. Wyłącz opcję, jeśli używasz
+      własnego systemu numeracji.
+  max_upload_size:
+    name: Maksymalny rozmiar przesyłanego pliku
+    description: >-
+      Maksymalny rozmiar pojedynczego pliku dołączanego do przedmiotu,
+      wyrażony w megabajtach.
+  label_maker_enabled:
+    name: Włącz drukowanie etykiet przez MQTT
+    description: Włącza generowanie etykiet PNG na serwerze i publikowanie ich przez MQTT. Skonfiguruj poniżej broker i uruchom ponownie dodatek.
+  label_maker_padding:
+    name: Wewnętrzny odstęp etykiety
+    description: Wewnętrzny odstęp używany przez generator etykiet Homebox.
+  label_maker_margin:
+    name: Margines etykiety
+    description: Margines używany przez generator etykiet Homebox.
+  label_maker_width:
+    name: Szerokość etykiety
+    description: Szerokość generowanej etykiety w pikselach.
+  label_maker_height:
+    name: Wysokość etykiety
+    description: Wysokość generowanej etykiety w pikselach.
+  label_maker_dynamic_length:
+    name: Dynamiczna długość etykiety
+    description: Pozwala zwiększać wysokość etykiety, gdy tekst wymaga więcej miejsca. Wyłącz dla etykiet o stałej wysokości.
+  label_maker_font_size:
+    name: Rozmiar czcionki etykiety
+    description: Rozmiar czcionki używanej przez generator etykiet Homebox.
+  label_maker_print_command:
+    name: Polecenie drukowania etykiety
+    description: Polecenie uruchamiane przez Homebox po wybraniu drukowania na serwerze. {{.FileName}} jest zastępowane ścieżką wygenerowanego pliku.
+  mqtt_host:
+    name: Adres brokera MQTT
+    description: Nazwa hosta lub adres IP brokera MQTT. Wymagane przy włączeniu dowolnego wyjścia etykiet.
+  mqtt_port:
+    name: Port brokera MQTT
+    description: Port TCP brokera MQTT, zwykle 1883.
+  mqtt_topic:
+    name: Temat MQTT
+    description: Temat odbierający obraz PNG etykiety dla dotychczasowego mechanizmu Crafts&Co.
+  niimbot_enabled:
+    name: Włącz drukowanie na Niimbot
+    description: Pokazuje osobną akcję drukowania na Niimbot w Homeboxie i publikuje dane etykiety przez MQTT.
+  niimbot_mqtt_topic:
+    name: Temat MQTT dla Niimbot
+    description: Temat odbierający jednorazowe zadania drukowania JSON dla integracji Niimbot. Wiadomości nie są zachowywane przez brokera.
+  niimbot_qr_left:
+    name: Odstęp kodu QR od lewej krawędzi (px)
+    description: Pozioma odległość lewej krawędzi etykiety od kodu QR.
+  niimbot_qr_top:
+    name: Odstęp kodu QR poniżej nazwy przedmiotu (px)
+    description: Pionowe przesunięcie kodu QR względem obszaru nagłówka z nazwą przedmiotu.
+  niimbot_text_gap:
+    name: Odstęp tekstu od kodu QR (px)
+    description: Poziomy odstęp między prawą krawędzią kodu QR a kolumną z numerem i lokalizacją.
+  niimbot_text_vertical_gap:
+    name: Odstęp pionowy między wierszami (px)
+    description: Odstęp pionowy pomiędzy czterema wierszami w prawej kolumnie. Nie zmienia początkowego położenia tej kolumny.
+  mqtt_username:
+    name: Użytkownik MQTT
+    description: Opcjonalna nazwa użytkownika brokera MQTT.
+  mqtt_password:
+    name: Hasło MQTT
+    description: Opcjonalne hasło brokera MQTT.
+  smtp_host:
+    name: Serwer SMTP
+    description: >-
+      Serwer pocztowy używany do wysyłania zaproszeń i linków resetowania
+      hasła. Pozostaw puste, aby wyłączyć wysyłanie poczty.
+  smtp_port:
+    name: Port SMTP
+    description: Port serwera SMTP, zwykle 587.
+  smtp_from:
+    name: Adres nadawcy
+    description: Adres e-mail, z którego wysyłane są wiadomości.
+  smtp_user:
+    name: Użytkownik SMTP
+    description: Nazwa użytkownika serwera SMTP, zwykle taka sama jak adres nadawcy.
+  smtp_password:
+    name: Hasło SMTP
+    description: Hasło użytkownika serwera SMTP.
+  ssl:
+    name: SSL
+    description: >-
+      Włącza szyfrowane połączenie SSL (HTTPS) przy bezpośrednim dostępie
+      do dodatku. To ustawienie nie wpływa na usługę Ingress.
+  certfile:
+    name: Plik certyfikatu
+    description: Plik certyfikatu SSL. Musi znajdować się w katalogu \`/ssl/\`.
+  keyfile:
+    name: Plik klucza prywatnego
+    description: Plik klucza prywatnego SSL. Musi znajdować się w katalogu \`/ssl/\`.
+network:
+  7745/tcp: >-
+    Interfejs WWW i API. Nie jest wymagany dla Ingress. Udostępnij ten port,
+    gdy coś spoza Home Assistanta musi połączyć się z Homeboxem, na przykład
+    telefon skanujący kod QR na etykiecie lub własny odwrotny serwer proxy.
