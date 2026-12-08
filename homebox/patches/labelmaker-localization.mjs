@@ -82,8 +82,8 @@ replaceExactly(
 
 // Keep label-specific wording separate from the general UI term "Lokalizacja".
 for (const [file, values] of [
-  ["frontend/locales/en.json", { location_label: "Location", location_description: "Homebox Location" }],
-  ["frontend/locales/pl.json", { location_label: "Miejsce", location_description: "Miejsce" }],
+  ["frontend/locales/en.json", { location_label: "Location", location_description: "Homebox Location", server_print: "Print on Crafts&Co" }],
+  ["frontend/locales/pl.json", { location_label: "Miejsce", location_description: "Miejsce", server_print: "Drukuj na Crafts&Co" }],
 ]) {
   const fullPath = path.join(root, file);
   const locale = JSON.parse(fs.readFileSync(fullPath, "utf8"));
