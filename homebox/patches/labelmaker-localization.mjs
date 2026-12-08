@@ -100,6 +100,7 @@ for (const [file, values] of [
       location_label: "Location",
       location_description: "Homebox Location",
       server_print: "Print on Crafts&Co",
+      toast: { print_success: "Label sent to Crafts&Co" },
     },
   ],
   [
@@ -108,6 +109,7 @@ for (const [file, values] of [
       location_label: "Miejsce",
       location_description: "Miejsce",
       server_print: "Drukuj na Crafts&Co",
+      toast: { print_success: "Etykieta przekazana do Crafts&Co" },
     },
   ],
 ]) {
@@ -116,7 +118,11 @@ for (const [file, values] of [
   locale.components ??= {};
   locale.components.global ??= {};
   locale.components.global.label_maker ??= {};
-  Object.assign(locale.components.global.label_maker, values);
+  const { toast, ...labelMakerValues } = values;
+  Object.assign(locale.components.global.label_maker, labelMakerValues);
+  if (toast) {
+    Object.assign(locale.components.global.label_maker.toast, toast);
+  }
   fs.writeFileSync(fullPath, JSON.stringify(locale, null, 4) + "\n", "utf8");
 }
 
