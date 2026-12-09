@@ -103,12 +103,17 @@ Homebox has fewer levels of its own, so `notice` is folded into `info`.
 
 ### Option: `base_url`
 
-The address this app is reached at from the outside, for example
-`https://homebox.example.com`.
+The external base address for this Homebox instance. For a Home Assistant
+Ingress URL, include the complete path, not only the Nabu Casa hostname.
 
-Homebox has no way of working this out on its own, and uses it for the links in
-the mail it sends. Leave it empty when you only use this app from your own
-network and do not send mail from it.
+For this beta, open **Settings → Add-ons → Homebox Niimbot B1 Test → Configuration**
+and set `base_url` to the production Homebox URL, for example
+`https://<nabu-casa-host>/app/<production-addon-slug>`. Do not use the beta
+addon slug: labels created by the beta should open the production Homebox
+instance. This value is used as-is when Homebox generates item and asset links.
+
+Leave it empty only when the automatic external URL detection already produces
+the correct address. It is also used for links in mail sent by this instance.
 
 ### Option: `allow_registration`
 
