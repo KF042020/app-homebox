@@ -204,12 +204,14 @@ Enable **Enable Niimbot output** and set the separate `niimbot_mqtt_topic`.
 It reuses the MQTT broker connection above but does not change the existing
 Crafts&Co PNG topic. The Crafts&Co PNG topic and the Niimbot JSON topic must
 be different; the app stops the affected publisher and logs an error if they
-are configured to the same topic. Each click on **Print on Niimbot** publishes a one-shot,
-non-retained JSON print job. Each output job is written to a separate Niimbot queue directory, independent of the Crafts&Co PNG directory. The message uses a 384 × 240 px printable canvas for a nominal
-50 × 30 mm B1 roll. The 384 px width is the B1 printhead limit (about 48 mm
-at 203 DPI), so the full nominal roll width is not used. The layout places the item name first, in a full-width, single-line header that can use
-on one line. Below it, a QR code up to 218 × 218 px sits on the left,
-while four rows on the right show the asset ID, warehouse, rack, and shelf.
+are configured to the same topic. Each click on **Print on Niimbot** publishes
+a one-shot, non-retained JSON print job. Each output job is written to a
+separate Niimbot queue directory, independent of the Crafts&Co PNG directory.
+The message uses a 384 × 240 px printable canvas for a nominal 50 × 30 mm B1
+roll. The 384 px width is the B1 printhead limit (about 48 mm
+at 203 DPI), so the full nominal roll width is not used. The layout places the item name first in a full-width, single-line header.
+Below it, a QR code up to 218 × 218 px sits on the left, while four rows on
+the right show the asset ID, warehouse, rack, and shelf.
 
 The layout can be adjusted in the app configuration without rebuilding the
 image. All four settings use pixels and take effect after restarting the app:
