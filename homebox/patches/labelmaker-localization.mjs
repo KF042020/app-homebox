@@ -45,14 +45,26 @@ replaceExactly(
 replaceExactly(
   "backend/app/api/handlers/v1/v1_ctrl_labelmaker.go",
   'description += fmt.Sprintf("\\nLocation: %s", item.Parent.Name)',
-  'description += fmt.Sprintf("\\n%s: %s", labelText(r, "locationLabel", "Location"), item.Parent.Name)',
+  [
+    "\t\tlocations, err := ctrl.niimbotLocationPath(auth, item.Parent)",
+    "\t\tif err != nil { return err }",
+    '\t\tif locationPath := formatNiimbotLocationPath(locations); locationPath != "" {',
+    '\t\t\tdescription += fmt.Sprintf("\\n%s: %s", labelText(r, "locationLabel", "Location"), locationPath)',
+    "\t\t}",
+  ].join("\n"),
   "item location prefix",
 );
 
 replaceExactly(
   "backend/app/api/handlers/v1/v1_ctrl_labelmaker.go",
   'description += fmt.Sprintf("\\nLocation: %s", item.Items[0].Parent.Name)',
-  'description += fmt.Sprintf("\\n%s: %s", labelText(r, "locationLabel", "Location"), item.Items[0].Parent.Name)',
+  [
+    "\t\tlocations, err := ctrl.niimbotLocationPath(auth, item.Items[0].Parent)",
+    "\t\tif err != nil { return err }",
+    '\t\tif locationPath := formatNiimbotLocationPath(locations); locationPath != "" {',
+    '\t\t\tdescription += fmt.Sprintf("\\n%s: %s", labelText(r, "locationLabel", "Location"), locationPath)',
+    "\t\t}",
+  ].join("\n"),
   "asset location prefix",
 );
 
