@@ -1,6 +1,6 @@
 ---
 name: Homebox Niimbot B1 Test
-version: "0.26.4-beta.5"
+version: "0.26.4-beta.6"
 image: ghcr.io/kf042020/homebox
 slug: homebox-niimbot-test
 description: Isolated test build of Homebox with Niimbot B1 label output.
@@ -39,7 +39,7 @@ options:
   niimbot_enabled: false
   niimbot_mqtt_topic: homebox/labels/niimbot
   niimbot_qr_left: 8
-  niimbot_qr_top: 12
+  niimbot_qr_top: 0
   niimbot_text_gap: 8
   niimbot_text_vertical_gap: 6
   mqtt_username: ""
