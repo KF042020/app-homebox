@@ -123,6 +123,19 @@ replaceExactly(
   "attachment token cookie deletion",
 );
 
+replaceExactly(
+  "frontend/pages/item/[id]/index.vue",
+  [
+    "              <LabelMaker",
+    "                v-if=\"typeof item.assetId === 'string' && item.assetId != ''\"",
+    "                :id=\"item.assetId\"",
+    "                type=\"asset\"",
+    "              />",
+    "              <LabelMaker v-else :id=\"item.id\" type=\"item\" />",
+  ].join("\n"),
+  \"              <LabelMaker :id=\\\"item.id\\\" type=\\\"item\\\" />\",
+  "item-specific QR destination",
+);
 const labelMakerPath = "frontend/components/global/LabelMaker.vue";
 replaceExactly(
   labelMakerPath,
