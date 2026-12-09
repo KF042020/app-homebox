@@ -210,8 +210,9 @@ separate Niimbot queue directory, independent of the Crafts&Co PNG directory.
 The message uses a 384 × 240 px printable canvas for a nominal 50 × 30 mm B1
 roll. The 384 px width is the B1 printhead limit (about 48 mm
 at 203 DPI), so the full nominal roll width is not used. The layout places the item name first in a full-width, single-line header.
-Below it, a QR code up to 218 × 218 px sits on the left, while four rows on
-the right show the asset ID, warehouse, rack, and shelf.
+The title starts at 28 px and shrinks only when needed. Below it, a QR code
+up to 208 × 208 px sits on the left, while four rows on the right show the
+asset ID, warehouse, rack, and shelf; these start at 24 px.
 
 The layout can be adjusted in the app configuration without rebuilding the
 image. All four settings use pixels and take effect after restarting the app:
@@ -223,11 +224,12 @@ image. All four settings use pixels and take effect after restarting the app:
 | `niimbot_text_gap`          |       8 |          0–40 | Gap between the QR code and the text column |
 | `niimbot_text_vertical_gap` |       6 |           0–9 | Gap between successive text rows            |
 
-The default QR top offset is zero, giving the code its full 218 px size. Increasing
+The default QR top offset is zero, giving the code its full 208 px size.
+The payload sets an explicit QR module size so the rendered code fills this
+box instead of relying on the renderer's small default modules. Increasing
 `niimbot_qr_top` moves the code down and reduces its size by the same number of
-pixels so that it remains inside the 240 px label canvas. The text column keeps
-its own fixed top position. The QR uses medium error correction to avoid
-unnecessarily dense modules for long item URLs.
+pixels so that it remains inside the 240 px label canvas. The QR uses medium
+error correction.
 
 Create an automation in Home Assistant that listens to the configured topic
 and calls `niimbot.print`. Replace the device ID below with the one belonging
@@ -301,10 +303,12 @@ different Homebox installation rather than restoring this app where it stands.
 ## Known quirks
 
 - This test build uses separate authentication cookie names from the production Homebox app. Log in to the beta once after updating; the production and beta browser sessions are then independent.
-- QR links use the same Homebox URL selection as the regular label maker
-  (`base_url` when configured, otherwise the trusted proxy/request headers).
-  For external Nabu Casa links, use the same `base_url` value as the production
-  Homebox add-on. The beta no longer appends a request-specific Ingress path.
+- QR links use the same Homebox URL selection as the regular label maker.
+  For Nabu Casa scans, set the beta add-on's `base_url` to the exact full URL used
+  by the production add-on, including its `/app/<production-addon-slug>` path.
+  A hostname alone is not enough: without that path the QR opens Home Assistant
+  at the wrong route. The beta intentionally does not invent the production
+  add-on's URL or append the beta add-on's own slug.
 - Homebox cannot be installed as a progressive web app, and this build ships no
   service worker. A service worker registered under an Ingress path caches an
   app that is not where it thinks it is, which goes wrong in ways that are hard
