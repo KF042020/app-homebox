@@ -441,7 +441,7 @@ const testFile =
     "\tif err != nil { t.Fatal(err) }",
     "\tvar message niimbotPrintMessage",
     "\tif err := json.Unmarshal(raw, &message); err != nil { t.Fatal(err) }",
-    '\tif message.Payload[0].X != 8 || message.Payload[0].Y != 4 || message.Payload[0].Width != 368 { t.Fatalf("title should retain full-width layout: %#v", message.Payload[0]) }',
+    '\tif message.Payload[0].X != 8 || message.Payload[0].Y != 0 || message.Payload[0].Width != 368 || message.Payload[0].Height != 22 || message.Payload[0].MaxLines != 1 { t.Fatalf("title should retain the single-line full-width layout: %#v", message.Payload[0]) }',
     "\tqr := message.Payload[1]",
     '\tif qr.X != 4 || qr.Y != 27 || qr.Width != 213 { t.Fatalf("custom QR offsets not applied: %#v", qr) }',
     "\tfirstText := message.Payload[2]",
