@@ -205,11 +205,11 @@ It reuses the MQTT broker connection above but does not change the existing
 Crafts&Co PNG topic. The Crafts&Co PNG topic and the Niimbot JSON topic must
 be different; the app stops the affected publisher and logs an error if they
 are configured to the same topic. Each click on **Print on Niimbot** publishes a one-shot,
-non-retained JSON print job. The message uses a 384 × 240 px printable canvas for a nominal
+non-retained JSON print job. Each output job is written to a separate Niimbot queue directory, independent of the Crafts&Co PNG directory. The message uses a 384 × 240 px printable canvas for a nominal
 50 × 30 mm B1 roll. The 384 px width is the B1 printhead limit (about 48 mm
-at 203 DPI), so the full nominal roll width is not used. The layout places the item name first, in a full-width header that can use
-up to two lines. Below it, a 192 × 192 px QR code sits on the left, while
-four rows on the right show the asset ID, warehouse, rack, and shelf.
+at 203 DPI), so the full nominal roll width is not used. The layout places the item name first, in a full-width, single-line header that can use
+on one line. Below it, a QR code up to 218 × 218 px sits on the left,
+while four rows on the right show the asset ID, warehouse, rack, and shelf.
 
 The layout can be adjusted in the app configuration without rebuilding the
 image. All four settings use pixels and take effect after restarting the app:
@@ -217,13 +217,15 @@ image. All four settings use pixels and take effect after restarting the app:
 | Option                      | Default | Allowed range | Purpose                                     |
 | --------------------------- | ------: | ------------: | ------------------------------------------- |
 | `niimbot_qr_left`           |       8 |          0–80 | QR code distance from the left edge         |
-| `niimbot_qr_top`            |      12 |          0–12 | QR offset below the item-name header        |
+| `niimbot_qr_top`            |       0 |          0–12 | QR offset below the item-name header        |
 | `niimbot_text_gap`          |       8 |          0–40 | Gap between the QR code and the text column |
 | `niimbot_text_vertical_gap` |       6 |           0–9 | Gap between successive text rows            |
 
-The defaults place the QR below the two-line title area. The QR top offset
-moves only the QR code; the right-hand text column retains its own top position.
-The QR size is reduced from 214 px to 192 px (about 10%) to make room for the full-width name.
+The default QR top offset is zero, giving the code its full 218 px size. Increasing
+`niimbot_qr_top` moves the code down and reduces its size by the same number of
+pixels so that it remains inside the 240 px label canvas. The text column keeps
+its own fixed top position. The QR uses medium error correction to avoid
+unnecessarily dense modules for long item URLs.
 
 Create an automation in Home Assistant that listens to the configured topic
 and calls `niimbot.print`. Replace the device ID below with the one belonging
@@ -256,9 +258,10 @@ By default this app is only reachable through Home Assistant's Ingress, in a
 panel on the sidebar, and nothing is exposed to your network.
 
 Set a port for "Web interface & API" in the "Network" section of the app
-configuration to expose it. You need this for anything that is not a browser
-sitting in front of Home Assistant: a phone scanning the QR code on a label, a
-reverse proxy of your own, or a script talking to the API.
+configuration only when you want to expose Homebox directly. QR links can use
+the same externally reachable URL as the regular Homebox label maker; set
+`base_url` to the same value used by the production app when needed. A separate
+port is not required merely because a phone scans a label through Nabu Casa.
 
 Homebox has its own accounts and its own login screen, so that port is guarded
 the same way the Ingress panel is. Turn on [`ssl`](#option-ssl) if you expose it
@@ -296,11 +299,10 @@ different Homebox installation rather than restoring this app where it stands.
 ## Known quirks
 
 - This test build uses separate authentication cookie names from the production Homebox app. Log in to the beta once after updating; the production and beta browser sessions are then independent.
-- QR codes printed from the Ingress panel include the Home Assistant Ingress
-  path. Opening them still requires a valid Home Assistant session and an
-  Ingress token that is currently accepted. For links that must work outside
-  an authenticated Home Assistant session, use [direct access](#direct-access)
-  and configure a stable `base_url` before printing.
+- QR links use the same Homebox URL selection as the regular label maker
+  (`base_url` when configured, otherwise the trusted proxy/request headers).
+  For external Nabu Casa links, use the same `base_url` value as the production
+  Homebox add-on. The beta no longer appends a request-specific Ingress path.
 - Homebox cannot be installed as a progressive web app, and this build ships no
   service worker. A service worker registered under an Ingress path caches an
   app that is not where it thinks it is, which goes wrong in ways that are hard
