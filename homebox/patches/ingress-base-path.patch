@@ -66,7 +66,7 @@ new file mode 100644
 index 0000000..bcf685e
 --- /dev/null
 +++ b/frontend/plugins/01.ingress.client.ts
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,75 @@
 +import { overrideParts } from "~~/lib/api/base/urls";
 +import { setSubPath } from "~~/lib/ingress";
 +
