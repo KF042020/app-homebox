@@ -107,9 +107,10 @@ The external base address for this Homebox instance. For a Home Assistant
 Ingress URL, include the complete path, not only the Nabu Casa hostname.
 
 For this beta, open **Settings → Add-ons → Homebox Niimbot B1 Test →
-Configuration** and set `base_url` to the production Homebox URL, for example
-`https://<nabu-casa-host>/app/<production-addon-slug>`. Do not use the beta
-addon slug: labels created by the beta should open the production Homebox
+Configuration** and set `base_url` to this beta instance's Nabu Casa URL,
+including the beta add-on slug `homebox-niimbot-test`, for example
+`https://<nabu-casa-host>/app/homebox-niimbot-test`. Do not use the production
+add-on slug: the beta has its own database, so its labels must open this beta
 instance. This value is used as-is when Homebox generates item and asset links.
 
 Leave it empty only when the automatic external URL detection already produces
