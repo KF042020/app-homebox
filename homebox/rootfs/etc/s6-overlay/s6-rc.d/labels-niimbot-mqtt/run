@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 set -o pipefail
 
-WATCH_DIR="/data/homebox/labels/niimbot"
+WATCH_DIR="/data/homebox/niimbot-jobs"
 MQTT_HOST="$(bashio::config 'mqtt_host')"
 MQTT_PORT="$(bashio::config 'mqtt_port' '1883')"
 MQTT_TOPIC="$(bashio::config 'niimbot_mqtt_topic' 'homebox/labels/niimbot')"
