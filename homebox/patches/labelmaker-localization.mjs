@@ -31,8 +31,26 @@ replaceExactly(
   return fallback
  }
 
+ func labelDynamicLength(r *http.Request, configured bool) bool {
+  if configured {
+   return true
+  }
+  return strings.TrimSpace(r.URL.Query().Get("locationLabel")) != "" ||
+   strings.TrimSpace(r.URL.Query().Get("locationDescription")) != ""
+ }
+
  func generateOrPrint(ctrl *V1Controller, w http.ResponseWriter, r *http.Request, title string, description string, url string) error {`,
   "labelText helper insertion",
+);
+
+replaceExactly(
+  "backend/app/api/handlers/v1/v1_ctrl_labelmaker.go",
+  "\tparams := labelmaker.NewGenerateParams(int(ctrl.config.LabelMaker.Width), int(ctrl.config.LabelMaker.Height), int(ctrl.config.LabelMaker.Margin), int(ctrl.config.LabelMaker.Padding), ctrl.config.LabelMaker.FontSize, title, description, url, ctrl.config.LabelMaker.DynamicLength, ctrl.config.LabelMaker.AdditionalInformation)",
+  [
+    "\tdynamicLength := labelDynamicLength(r, ctrl.config.LabelMaker.DynamicLength)",
+    "\tparams := labelmaker.NewGenerateParams(int(ctrl.config.LabelMaker.Width), int(ctrl.config.LabelMaker.Height), int(ctrl.config.LabelMaker.Margin), int(ctrl.config.LabelMaker.Padding), ctrl.config.LabelMaker.FontSize, title, description, url, dynamicLength, ctrl.config.LabelMaker.AdditionalInformation)",
+  ].join("\n"),
+  "dynamic height for translated full-location labels",
 );
 
 replaceExactly(
@@ -203,6 +221,27 @@ func TestLabelText(t *testing.T) {
   t.Run(tc.name, func(t *testing.T) {
    request := httptest.NewRequest("GET", tc.target, nil)
    assert.Equal(t, tc.expected, labelText(request, tc.param, tc.fallback))
+  })
+ }
+}
+
+func TestLabelDynamicLengthForFullLocation(t *testing.T) {
+ cases := []struct {
+  name string
+  target string
+  configured bool
+  want bool
+ }{
+  {name: "fixed labels retain configured height", target: "/labelmaker/item/1", configured: false, want: false},
+  {name: "configured dynamic height is preserved", target: "/labelmaker/item/1", configured: true, want: true},
+  {name: "translated item location expands the PNG", target: "/labelmaker/item/1?locationLabel=Miejsce", want: true},
+  {name: "translated asset location expands the PNG", target: "/labelmaker/asset/1?locationLabel=Miejsce", want: true},
+  {name: "location labels expand the PNG", target: "/labelmaker/location/1?locationDescription=Miejsce", want: true},
+ }
+ for _, tc := range cases {
+  t.Run(tc.name, func(t *testing.T) {
+   request := httptest.NewRequest("GET", tc.target, nil)
+   assert.Equal(t, tc.want, labelDynamicLength(request, tc.configured))
   })
  }
 }
