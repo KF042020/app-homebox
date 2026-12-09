@@ -108,9 +108,9 @@ Ingress URL, include the complete path, not only the Nabu Casa hostname.
 
 For this beta, open **Settings → Add-ons → Homebox Niimbot B1 Test →
 Configuration** and set `base_url` to this beta instance's Nabu Casa URL,
-including the beta add-on slug `homebox-niimbot-test`, for example
-`https://<nabu-casa-host>/app/homebox-niimbot-test`. Do not use the production
-add-on slug: the beta has its own database, so its labels must open this beta
+including the exact beta add-on slug shown in Home Assistant, for example
+`https://<nabu-casa-host>/app/<beta-add-on-slug>`. Do not use the production
+add-on URL: the beta has its own database, so its labels must open this beta
 instance. This value is used as-is when Homebox generates item and asset links.
 
 Leave it empty only when the automatic external URL detection already produces
@@ -313,13 +313,14 @@ different Homebox installation rather than restoring this app where it stands.
 ## Known quirks
 
 - This test build uses separate authentication cookie names from the production Homebox app. Log in to the beta once after updating; the production and beta browser sessions are then independent.
-- QR links use the same Homebox URL selection as the regular label maker.
-  For Nabu Casa scans, set the beta add-on's `base_url` to the exact **base** URL
-  used by the production add-on, for example
-  `https://<your-host>.ui.nabu.casa/app/883c6d6a_homebox` (without `/a/<asset-id>`).
-  A hostname alone is not enough: without the `/app/<slug>` path the QR opens
-  Home Assistant at the wrong route. This lets a beta-generated label open the
-  corresponding item in the production Homebox instance.
+- Labels printed from an individual item's page now encode that item's
+  unique `/item/<UUID>` route rather than the shared `/a/<asset-id>` route.
+  The beta also subscribes to Home Assistant's Ingress panel route updates and
+  applies the route tail inside the Homebox iframe, so a deep link opens the
+  requested page without changing the browser's outer address bar.
+- For Nabu Casa scans, set the beta add-on's `base_url` to the exact **base** URL
+  of the beta instance, including its own `/app/<beta-add-on-slug>` path. Do not
+  point beta-generated labels at production: the beta has its own database.
 - Homebox cannot be installed as a progressive web app, and this build ships no
   service worker. A service worker registered under an Ingress path caches an
   app that is not where it thinks it is, which goes wrong in ways that are hard
