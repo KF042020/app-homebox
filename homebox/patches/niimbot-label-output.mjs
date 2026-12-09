@@ -133,7 +133,7 @@ replaceExactly(
     "              />",
     "              <LabelMaker v-else :id=\"item.id\" type=\"item\" />",
   ].join("\n"),
-  \"              <LabelMaker :id=\\\"item.id\\\" type=\\\"item\\\" />\",
+  '              <LabelMaker :id="item.id" type="item" />',
   "item-specific QR destination",
 );
 const labelMakerPath = "frontend/components/global/LabelMaker.vue";
