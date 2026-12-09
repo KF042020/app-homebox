@@ -446,7 +446,7 @@ const testFile =
     '\tif qr.X != 4 || qr.Y != 27 || qr.Width != 213 { t.Fatalf("custom QR offsets not applied: %#v", qr) }',
     "\tfirstText := message.Payload[2]",
     '\tif firstText.X != 219 || firstText.Width != 157 || firstText.Y != 42 { t.Fatalf("custom horizontal layout not applied: %#v", firstText) }',
-    "\tfor i, expectedY := range []int{42, 85, 128, 171} {",
+    "\tfor i, expectedY := range []int{42, 83, 124, 165} {",
     '\t\tif got := message.Payload[i+2].Y; got != expectedY { t.Fatalf("row %d Y = %d, want %d", i, got, expectedY) }',
     "\t}",
     "}",
