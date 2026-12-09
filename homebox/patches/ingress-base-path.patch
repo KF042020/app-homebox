@@ -66,7 +66,7 @@ new file mode 100644
 index 0000000..bcf685e
 --- /dev/null
 +++ b/frontend/plugins/01.ingress.client.ts
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,76 @@
 +import { overrideParts } from "~~/lib/api/base/urls";
 +import { setSubPath } from "~~/lib/ingress";
 +
@@ -82,7 +82,7 @@ index 0000000..bcf685e
 +export default defineNuxtPlugin({
 +  name: "ingress-sub-path",
 +  enforce: "pre",
-+  setup() {
++  setup(nuxtApp) {
 +    const subPath = useRuntimeConfig().public.SUB_PATH || "";
 +    if (!subPath) {
 +      return;
@@ -93,5 +93,52 @@ index 0000000..bcf685e
 +    // The host here is the placeholder "route()" strips back out of its result.
 +    // Only the prefix carries anything.
 +    overrideParts("http://localhost.com", `${subPath}/api/v1`);
++
++    // Home Assistant's generic app panel keeps the add-on route in the parent
++    // URL and sends only the route tail to the iframe. Subscribe before asking
++    // for the current route so the QR deep link is applied as soon as the
++    // Ingress page has loaded.
++    if (window.parent === window) {
++      return;
++    }
++
++    const router = nuxtApp.$router;
++    const handleProperties = (event: MessageEvent) => {
++      if (event.source !== window.parent || event.origin !== window.location.origin) {
++        return;
++      }
++
++      const message = event.data as {
++        type?: unknown;
++        route?: { path?: unknown };
++      } | null;
++      if (message?.type !== "home-assistant/properties") {
++        return;
++      }
++
++      const routePath = message.route?.path;
++      if (typeof routePath !== "string") {
++        return;
++      }
++
++      const targetPath = routePath === "" ? "/" : routePath;
++      if (!targetPath.startsWith("/") || targetPath.startsWith("//")) {
++        return;
++      }
++
++      void router.isReady().then(() => {
++        if (router.currentRoute.value.path !== targetPath) {
++          return router.replace(targetPath);
++        }
++      }).catch((error: unknown) => {
++        console.warn("[home-assistant] Failed to apply Ingress route", error);
++      });
++    };
++
++    window.addEventListener("message", handleProperties);
++    window.parent.postMessage(
++      { type: "home-assistant/subscribe-properties" },
++      window.location.origin
++    );
 +  },
 +});
