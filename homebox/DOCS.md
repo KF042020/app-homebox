@@ -195,6 +195,10 @@ The label maker defaults are 320 × 96 pixels, padding 5, margin 5, font size
 files to MQTT with the retain flag. The label directory is kept in the app's
 private data folder, so it survives restarts and is included in app backups.
 
+When the beta label maker sends a translated full-location description, the PNG
+uses dynamic height so the final location line is not clipped by the configured
+fixed label height. Other PNG labels keep the configured fixed/dynamic behavior.
+
 MQTT username and password are optional. Leave both empty for an anonymous
 broker. Use a broker reachable from the Home Assistant add-on network.
 
@@ -304,11 +308,12 @@ different Homebox installation rather than restoring this app where it stands.
 
 - This test build uses separate authentication cookie names from the production Homebox app. Log in to the beta once after updating; the production and beta browser sessions are then independent.
 - QR links use the same Homebox URL selection as the regular label maker.
-  For Nabu Casa scans, set the beta add-on's `base_url` to the exact full URL used
-  by the production add-on, including its `/app/<production-addon-slug>` path.
-  A hostname alone is not enough: without that path the QR opens Home Assistant
-  at the wrong route. The beta intentionally does not invent the production
-  add-on's URL or append the beta add-on's own slug.
+  For Nabu Casa scans, set the beta add-on's `base_url` to the exact **base** URL
+  used by the production add-on, for example
+  `https://<your-host>.ui.nabu.casa/app/883c6d6a_homebox` (without `/a/<asset-id>`).
+  A hostname alone is not enough: without the `/app/<slug>` path the QR opens
+  Home Assistant at the wrong route. This lets a beta-generated label open the
+  corresponding item in the production Homebox instance.
 - Homebox cannot be installed as a progressive web app, and this build ships no
   service worker. A service worker registered under an Ingress path caches an
   app that is not where it thinks it is, which goes wrong in ways that are hard
