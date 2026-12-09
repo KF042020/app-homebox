@@ -44,7 +44,7 @@ const itemAfter = [
   "\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)",
   '\t\tlabelURL := fmt.Sprintf("%s/item/%s", hbURL, item.ID)',
   "\t\tif niimbotPrintRequested(r) {",
-  "\t\t\treturn ctrl.queueNiimbotLabel(w, auth, item, labelURL)",
+  "\t\t\treturn ctrl.queueNiimbotLabel(w, auth, item.EntitySummary, labelURL)",
   "\t\t}",
   "\t\treturn generateOrPrint(ctrl, w, r, item.Name, description, labelURL)",
 ].join("\n");
@@ -63,9 +63,7 @@ const assetAfter = [
   "\t\thbURL := GetHBURL(r, &ctrl.config.Options, ctrl.url)",
   '\t\tlabelURL := fmt.Sprintf("%s/a/%s", hbURL, item.Items[0].AssetID.String())',
   "\t\tif niimbotPrintRequested(r) {",
-  "\t\t\tniimbotItem, err := ctrl.repo.Entities.GetOneByGroup(auth, auth.GID, item.Items[0].ID)",
-  "\t\t\tif err != nil { return err }",
-  "\t\t\treturn ctrl.queueNiimbotLabel(w, auth, niimbotItem, labelURL)",
+  "\t\t\treturn ctrl.queueNiimbotLabel(w, auth, item.Items[0], labelURL)",
   "\t\t}",
   "\t\treturn generateOrPrint(ctrl, w, r, item.Items[0].AssetID.String(), description, labelURL)",
 ].join("\n");
