@@ -74,7 +74,7 @@ RUN \
     \
     && cd /usr/src/homebox/backend \
     && CGO_ENABLED=0 go test ./app/api/handlers/v1 -run \
-        "TestNiimbotAuthCookieNamesAreIsolated|TestSplitNiimbotLocation|TestBuildNiimbotPrintMessage|TestBuildNiimbotPrintMessageWithCustomLayout|TestBuildNiimbotPrintMessageRejectsOutOfRangeQRTop|TestBuildLabelURL|TestNiimbotLayoutOptionsFromEnv" \
+        "TestNiimbotAuthCookieNamesAreIsolated|TestNiimbotQueueDirectoryIsIsolated|TestSplitNiimbotLocation|TestFormatNiimbotLocationPath|TestBuildNiimbotPrintMessage|TestBuildNiimbotPrintMessageWithCustomLayout|TestBuildNiimbotPrintMessageRejectsOutOfRangeQRTop|TestNiimbotLayoutOptionsFromEnv" \
     && CGO_ENABLED=0 GOOS=linux GOARCH="${ARCH}" go build \
         -trimpath \
         -ldflags "-s -w -I ${INTERPRETER} -X main.version=v${HOMEBOX_VERSION}" \
