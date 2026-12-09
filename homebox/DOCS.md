@@ -272,10 +272,10 @@ By default this app is only reachable through Home Assistant's Ingress, in a
 panel on the sidebar, and nothing is exposed to your network.
 
 Set a port for "Web interface & API" in the "Network" section of the app
-configuration only when you want to expose Homebox directly. QR links can use
-the same externally reachable URL as the regular Homebox label maker; set
-`base_url` to the same value used by the production app when needed. A separate
-port is not required merely because a phone scans a label through Nabu Casa.
+configuration only when you want to expose Homebox directly. QR links should
+use this beta instance's own externally reachable URL; set `base_url` to that
+URL when automatic detection does not produce it. A separate port is not
+required merely because a phone scans a label through Nabu Casa.
 
 Homebox has its own accounts and its own login screen, so that port is guarded
 the same way the Ingress panel is. Turn on [`ssl`](#option-ssl) if you expose it
