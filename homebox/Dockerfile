@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.0.11
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
 ARG HOMEBOX_VERSION="0.26.2"
 
 # Homebox's frontend is a Nuxt application that the backend serves out of its
@@ -11,7 +11,7 @@ ARG HOMEBOX_VERSION="0.26.2"
 # hadolint ignore=DL3029
 FROM --platform=${BUILDPLATFORM} node:24 AS frontend
 ARG HOMEBOX_VERSION
-ARG PNPM_VERSION="12.18.0"
+ARG PNPM_VERSION="12.26.0"
 
 ENV \
     NUXT_TELEMETRY_DISABLED=1
@@ -35,6 +35,7 @@ RUN \
     && patch -p1 < /patches/ingress-base-path.patch \
     && patch -p1 < /patches/ingress-absolute-urls.patch \
     && node /patches/labelmaker-localization.mjs \
+    && node /patches/niimbot-label-output.mjs \
     \
     && npm install --global "pnpm@${PNPM_VERSION}" \
     \
@@ -72,6 +73,8 @@ RUN \
         /usr/src/homebox/backend/app/api/static/public/ \
     \
     && cd /usr/src/homebox/backend \
+    && CGO_ENABLED=0 go test ./app/api/handlers/v1 -run \
+        "TestNiimbotQueueDirectoryIsIsolated|TestSplitNiimbotLocation|TestFormatNiimbotLocationPath|TestBuildNiimbotPrintMessage|TestBuildNiimbotPrintMessageWithCustomLayout|TestBuildNiimbotPrintMessageRejectsOutOfRangeQRTop|TestNiimbotLayoutOptionsFromEnv|TestLabelText|TestLabelDynamicLengthForFullLocation" \
     && CGO_ENABLED=0 GOOS=linux GOARCH="${ARCH}" go build \
         -trimpath \
         -ldflags "-s -w -I ${INTERPRETER} -X main.version=v${HOMEBOX_VERSION}" \
@@ -95,7 +98,7 @@ RUN \
         libwebp=1.6.0-r0 \
         inotify-tools=4.23.9.0-r0 \
         mosquitto-clients=2.1.2-r1 \
-        nginx=1.30.6-r0 \
+        nginx=1.30.8-r2 \
     \
     && rm -f -r \
         /etc/nginx \

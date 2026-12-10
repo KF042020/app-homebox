@@ -65,11 +65,11 @@ jobs:
             BUILD_ARCH=${{ matrix.architecture }}
             BUILD_DATE=${{ steps.metadata.outputs.date }}
             BUILD_DESCRIPTION=Inventory and organization system for the things in your home
-            BUILD_FROM=ghcr.io/hassio-addons/base:21.0.11
+            BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
             BUILD_NAME=Homebox
             BUILD_REF=${{ github.sha }}
             BUILD_REPOSITORY=KF042020/app-homebox
-            BUILD_VERSION=0.26.3
+            BUILD_VERSION=0.26.4
 
   manifest:
     if: github.event_name == 'push'
@@ -94,4 +94,4 @@ jobs:
           IMAGE: ghcr.io/kf042020/homebox
           SHA: ${{ github.sha }}
         run: |
-          docker buildx imagetools create --tag "${IMAGE}:dev" --tag "${IMAGE}:0.26.3" "${IMAGE}:${SHA}-amd64" "${IMAGE}:${SHA}-aarch64"
+          docker buildx imagetools create --tag "${IMAGE}:dev" --tag "${IMAGE}:0.26.4" "${IMAGE}:${SHA}-amd64" "${IMAGE}:${SHA}-aarch64"

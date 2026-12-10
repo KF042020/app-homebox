@@ -24,6 +24,10 @@ It also keeps maintenance logs against an item, so the boiler service and the
 lawnmower blade change have somewhere to live, and it can print sheets of
 labels with QR codes to stick on the boxes themselves.
 
+This fork also supports a separate Niimbot B1 output. Homebox publishes a
+structured JSON print job to its own MQTT topic, leaving the existing PNG/MQTT
+workflow for Crafts&Co unchanged.
+
 {% if channel == "edge" %}
 ## WARNING! THIS IS AN EDGE VERSION!
 

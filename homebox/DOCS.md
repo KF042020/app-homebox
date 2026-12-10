@@ -103,12 +103,18 @@ Homebox has fewer levels of its own, so `notice` is folded into `info`.
 
 ### Option: `base_url`
 
-The address this app is reached at from the outside, for example
-`https://homebox.example.com`.
+The external base address for this Homebox instance. For a Home Assistant
+Ingress URL, include the complete path, not only the Nabu Casa hostname.
 
-Homebox has no way of working this out on its own, and uses it for the links in
-the mail it sends. Leave it empty when you only use this app from your own
-network and do not send mail from it.
+Open **Settings → Add-ons → Homebox → Configuration** and set `base_url` to
+the exact externally reachable base URL of the production add-on. When using
+Nabu Casa through Home Assistant Ingress, include the add-on path, for example
+`https://<nabu-casa-host>/app/homebox`. Do not point production labels at a
+separate test instance: labels must open the database that contains the item.
+This value is used as-is when Homebox generates item and asset links.
+
+Leave it empty only when the automatic external URL detection already produces
+the correct address. It is also used for links in mail sent by this instance.
 
 ### Option: `allow_registration`
 
@@ -195,8 +201,70 @@ The label maker defaults are 320 × 96 pixels, padding 5, margin 5, font size
 files to MQTT with the retain flag. The label directory is kept in the app's
 private data folder, so it survives restarts and is included in app backups.
 
+When the label maker sends a translated full-location description, the PNG
+uses dynamic height so the final location line is not clipped by the configured
+fixed label height. Other PNG labels keep the configured fixed/dynamic behavior.
+
 MQTT username and password are optional. Leave both empty for an anonymous
 broker. Use a broker reachable from the Home Assistant add-on network.
+
+### Niimbot B1 output
+
+Enable **Enable Niimbot output** and set the separate `niimbot_mqtt_topic`.
+It reuses the MQTT broker connection above but does not change the existing
+Crafts&Co PNG topic. The Crafts&Co PNG topic and the Niimbot JSON topic must
+be different; the app stops the affected publisher and logs an error if they
+are configured to the same topic. Each click on **Print on Niimbot** publishes
+a one-shot, non-retained JSON print job. Each output job is written to a
+separate Niimbot queue directory, independent of the Crafts&Co PNG directory.
+The message uses a 384 × 240 px printable canvas for a nominal 50 × 30 mm B1
+roll. The 384 px width is the B1 printhead limit (about 48 mm
+at 203 DPI), so the full nominal roll width is not used. The layout places the item name first in a full-width, single-line header.
+The title starts at 28 px and shrinks only when needed. Below it, a QR code
+up to 208 × 208 px sits on the left, while four rows on the right show the
+asset ID, warehouse, rack, and shelf; these start at 24 px.
+
+The layout can be adjusted in the app configuration without rebuilding the
+image. All four settings use pixels and take effect after restarting the app:
+
+| Option                      | Default | Allowed range | Purpose                                     |
+| --------------------------- | ------: | ------------: | ------------------------------------------- |
+| `niimbot_qr_left`           |       8 |          0–80 | QR code distance from the left edge         |
+| `niimbot_qr_top`            |       0 |          0–12 | QR offset below the item-name header        |
+| `niimbot_text_gap`          |       8 |          0–40 | Gap between the QR code and the text column |
+| `niimbot_text_vertical_gap` |       6 |           0–9 | Gap between successive text rows            |
+
+The default QR top offset is zero, giving the code its full 208 px size.
+The payload sets an explicit QR module size so the rendered code fills this
+box instead of relying on the renderer's small default modules. Increasing
+`niimbot_qr_top` moves the code down and reduces its size by the same number of
+pixels so that it remains inside the 240 px label canvas. The QR uses medium
+error correction.
+
+Create an automation in Home Assistant that listens to the configured topic
+and calls `niimbot.print`. Replace the device ID below with the one belonging
+to the B1 printer. The topic shown is the default; change it if you configured
+a different `niimbot_mqtt_topic`.
+
+```yaml
+alias: Homebox - print on Niimbot B1
+triggers:
+  - trigger: mqtt
+    topic: homebox/labels/niimbot
+actions:
+  - action: niimbot.print
+    target:
+      device_id: YOUR_NIIMBOT_DEVICE_ID
+    data:
+      width: "{{ trigger.payload_json.width | int }}"
+      height: "{{ trigger.payload_json.height | int }}"
+      rotate: "{{ trigger.payload_json.rotate | int }}"
+      payload: "{{ trigger.payload_json.payload }}"
+mode: queued
+```
+
+The job is not retained, so reconnecting to MQTT will not replay an old print
+request. The existing Crafts&Co PNG topic remains retained as before.
 
 ## Direct access
 
@@ -204,9 +272,10 @@ By default this app is only reachable through Home Assistant's Ingress, in a
 panel on the sidebar, and nothing is exposed to your network.
 
 Set a port for "Web interface & API" in the "Network" section of the app
-configuration to expose it. You need this for anything that is not a browser
-sitting in front of Home Assistant: a phone scanning the QR code on a label, a
-reverse proxy of your own, or a script talking to the API.
+configuration only when you want to expose Homebox directly. QR links should
+use this Homebox instance's own externally reachable URL; set `base_url` to that
+URL when automatic detection does not produce it. A separate port is not
+required merely because a phone scans a label through Nabu Casa.
 
 Homebox has its own accounts and its own login screen, so that port is guarded
 the same way the Ingress panel is. Turn on [`ssl`](#option-ssl) if you expose it
@@ -243,11 +312,15 @@ different Homebox installation rather than restoring this app where it stands.
 
 ## Known quirks
 
-- The QR codes on printed labels carry the address the browser was at when you
-  printed them. From the Ingress panel that is a Home Assistant address, which
-  needs an active Home Assistant session in whatever scans it, and a phone
-  camera pointed at a box in the loft usually has none. Print labels through
-  [direct access](#direct-access) when you want them to work from anything.
+- Labels printed from an individual item's page encode that item's unique
+  `/item/<UUID>` route rather than the shared `/a/<asset-id>` route. The Ingress
+  plugin waits until the Nuxt application is mounted before subscribing to
+  Home Assistant's Ingress route updates and applying the initial
+  `/app/homebox/...` route from the parent panel URL when same-origin access is
+  available. This avoids applying a deep link before the router is installed.
+- For Nabu Casa scans, set `base_url` to the exact production base URL,
+  including the `/app/homebox` path. This makes labels open items in the
+  production database rather than a separate test instance.
 - Homebox cannot be installed as a progressive web app, and this build ships no
   service worker. A service worker registered under an Ingress path caches an
   app that is not where it thinks it is, which goes wrong in ways that are hard
