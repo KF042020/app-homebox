@@ -116,7 +116,7 @@ index 0000000..0000000
 +    function readParentAppRoute(): string | null {
 +      try {
 +        const parentPath = window.parent.location.pathname;
-+        const appPrefix = parentPath.match(/^\\/app\\/[^/]+/);
++        const appPrefix = parentPath.match(new RegExp("^/app/[^/]+"));
 +        if (!appPrefix) {
 +          return null;
 +        }
