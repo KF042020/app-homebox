@@ -315,9 +315,10 @@ different Homebox installation rather than restoring this app where it stands.
 - This test build uses separate authentication cookie names from the production Homebox app. Log in to the beta once after updating; the production and beta browser sessions are then independent.
 - Labels printed from an individual item's page now encode that item's
   unique `/item/<UUID>` route rather than the shared `/a/<asset-id>` route.
-  The beta applies the route tail sent by Home Assistant's Ingress panel
-  and also reads the initial `/app/<slug>/...` route from the parent panel URL
-  when same-origin access is available.
+  The beta waits until the Nuxt application is mounted before subscribing
+  to Home Assistant's Ingress route updates and applying the initial
+  `/app/<slug>/...` route from the parent panel URL when same-origin access is
+  available. This avoids applying a deep link before the router is installed.
 - For Nabu Casa scans, set the beta add-on's `base_url` to the exact **base** URL
   of the beta instance, including its own `/app/<beta-add-on-slug>` path. Do not
   point beta-generated labels at production: the beta has its own database.
