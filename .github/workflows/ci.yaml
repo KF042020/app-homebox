@@ -3,6 +3,11 @@ name: CI
 
 # yamllint disable-line rule:truthy
 on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
   workflow_dispatch:
 
 permissions:

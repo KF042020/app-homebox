@@ -61,25 +61,25 @@ configuration:
     description: MQTT broker TCP port, usually 1883.
   mqtt_topic:
     name: MQTT topic
-    description: Topic receiving the retained PNG image for the existing Crafts&Co workflow.
+    description: Topic receiving retained PNG images for Crafts&Co. It must differ from the Niimbot MQTT topic.
   niimbot_enabled:
     name: Enable Niimbot output
     description: Show a separate Niimbot print action in Homebox and publish structured label data to MQTT.
   niimbot_mqtt_topic:
     name: Niimbot MQTT topic
-    description: Topic receiving one-shot JSON print jobs for the Niimbot integration. Messages are not retained.
+    description: Topic receiving one-shot JSON print jobs for the Niimbot integration. Messages are not retained. It must differ from the Crafts&Co MQTT topic.
   niimbot_qr_left:
     name: Niimbot QR left offset (px)
     description: Horizontal distance from the left edge of the label to the QR code.
   niimbot_qr_top:
-    name: Niimbot QR top offset (px)
-    description: Vertical distance from the top edge of the label to the QR code.
+    name: Niimbot QR offset below item name (px)
+    description: Vertical offset of the QR code below the full-width item-name header. The allowed range is 0–12 px.
   niimbot_text_gap:
     name: Niimbot text gap after QR (px)
     description: Horizontal gap between the right edge of the QR code and the text column.
   niimbot_text_vertical_gap:
     name: Niimbot vertical gap between text rows (px)
-    description: Vertical spacing between the five text rows. This controls the gap between text boxes, not the top position of the text column.
+    description: Vertical spacing between the four rows in the right-hand column. This controls the gap between text boxes, not the top position of the column.
   mqtt_username:
     name: MQTT username
     description: Optional broker username.

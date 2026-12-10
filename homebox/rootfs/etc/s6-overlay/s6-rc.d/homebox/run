@@ -91,7 +91,7 @@ export HBOX_LABEL_MAKER_NIIMBOT_ENABLED
 
 # Niimbot label layout settings (all distances are in pixels).
 HBOX_LABEL_MAKER_NIIMBOT_QR_LEFT="$(bashio::config 'niimbot_qr_left' '8')"
-HBOX_LABEL_MAKER_NIIMBOT_QR_TOP="$(bashio::config 'niimbot_qr_top' '12')"
+HBOX_LABEL_MAKER_NIIMBOT_QR_TOP="$(bashio::config 'niimbot_qr_top' '0')"
 HBOX_LABEL_MAKER_NIIMBOT_TEXT_GAP="$(bashio::config 'niimbot_text_gap' '8')"
 HBOX_LABEL_MAKER_NIIMBOT_TEXT_VERTICAL_GAP="$(bashio::config 'niimbot_text_vertical_gap' '6')"
 export HBOX_LABEL_MAKER_NIIMBOT_QR_LEFT HBOX_LABEL_MAKER_NIIMBOT_QR_TOP

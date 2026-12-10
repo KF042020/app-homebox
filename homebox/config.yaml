@@ -39,7 +39,7 @@ options:
   niimbot_enabled: false
   niimbot_mqtt_topic: homebox/labels/niimbot
   niimbot_qr_left: 8
-  niimbot_qr_top: 12
+  niimbot_qr_top: 0
   niimbot_text_gap: 8
   niimbot_text_vertical_gap: 6
   mqtt_username: ""
@@ -67,7 +67,7 @@ schema:
   niimbot_enabled: bool
   niimbot_mqtt_topic: str
   niimbot_qr_left: int(0,80)
-  niimbot_qr_top: int(0,26)
+  niimbot_qr_top: int(0,12)
   niimbot_text_gap: int(0,40)
   niimbot_text_vertical_gap: int(0,9)
   mqtt_username: str?

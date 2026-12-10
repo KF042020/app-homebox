@@ -2,15 +2,22 @@
 # shellcheck shell=bash
 set -o pipefail
 
-WATCH_DIR="/data/homebox/labels/niimbot"
+WATCH_DIR="/data/homebox/niimbot-jobs"
 MQTT_HOST="$(bashio::config 'mqtt_host')"
 MQTT_PORT="$(bashio::config 'mqtt_port' '1883')"
 MQTT_TOPIC="$(bashio::config 'niimbot_mqtt_topic' 'homebox/labels/niimbot')"
+CRAFTS_ENABLED="$(bashio::config 'label_maker_enabled' 'false')"
+CRAFTS_TOPIC="$(bashio::config 'mqtt_topic' 'homebox/labels')"
 MQTT_USERNAME="$(bashio::config 'mqtt_username')"
 MQTT_PASSWORD="$(bashio::config 'mqtt_password')"
 
 if [ "$(bashio::config 'niimbot_enabled' 'false')" != "true" ]; then
     bashio::log.info "Niimbot MQTT output is disabled."
+    while :; do sleep 3600; done
+fi
+
+if [ "${CRAFTS_ENABLED}" = "true" ] && [ "${MQTT_TOPIC}" = "${CRAFTS_TOPIC}" ]; then
+    bashio::log.error "Niimbot JSON and Crafts&Co PNG output cannot use the same MQTT topic (${MQTT_TOPIC}). Set different topics in app options."
     while :; do sleep 3600; done
 fi
 
