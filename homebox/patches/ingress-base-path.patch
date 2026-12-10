@@ -66,13 +66,12 @@ new file mode 100644
 index 0000000..bcf685e
 --- /dev/null
 +++ b/frontend/plugins/01.ingress.client.ts
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,79 @@
 +import { overrideParts } from "~~/lib/api/base/urls";
 +import { setSubPath } from "~~/lib/ingress";
 +
-+// Homebox addresses everything from the site root. Ingress puts it under a
-+// per-session path, so the value written by NGINX has to be applied before
-+// other plugins make API requests.
++// Apply the request-specific Ingress base path before other plugins make API
++// requests. NGINX writes this value into the page for every request.
 +export default defineNuxtPlugin({
 +  name: "ingress-sub-path-and-route",
 +  enforce: "pre",
@@ -83,75 +82,68 @@ index 0000000..bcf685e
 +      overrideParts("http://localhost.com", `${subPath}/api/v1`);
 +    }
 +
-+    // Home Assistant renders add-on apps inside an iframe. Its parent route
-+    // contains /app/<slug>/<route-tail>; reading it gives us an initial route
-+    // even if the first properties message is delayed or not delivered.
 +    if (window.parent === window) {
 +      return;
 +    }
 +
-+    const router = nuxtApp.$router;
++    // The router is installed by Nuxt during app startup. Waiting until
++    // app:mounted avoids racing its installation or its initial navigation.
++    nuxtApp.hook("app:mounted", () => {
++      const router = nuxtApp.$router;
 +
-+    function normalizeRoutePath(value: unknown): string | null {
-+      if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
-+        return null;
-+      }
-+      return value;
-+    }
-+
-+    function applyRoute(value: unknown) {
-+      const targetPath = normalizeRoutePath(value);
-+      if (!targetPath) {
-+        return;
-+      }
-+      void router.isReady().then(() => {
-+        if (router.currentRoute.value.path !== targetPath) {
-+          return router.replace(targetPath);
++      const applyRoute = (value: unknown) => {
++        if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
++          return;
 +        }
-+      }).catch((error: unknown) => {
-+        console.warn("[home-assistant] Failed to apply Ingress route", error);
-+      });
-+    }
++        void router.replace(value).catch((error: unknown) => {
++          console.warn("[home-assistant] Failed to apply Ingress route", error);
++        });
++      };
 +
-+    function readParentAppRoute(): string | null {
-+      try {
-+        const parentPath = window.parent.location.pathname;
-+        const appPrefix = parentPath.match(new RegExp("^/app/[^/]+"));
-+        if (!appPrefix) {
++      const readParentAppRoute = (): string | null => {
++        try {
++          const parentPath = window.parent.location.pathname;
++          const appIndex = parentPath.indexOf("/app/");
++          if (appIndex < 0) {
++            return null;
++          }
++          const slugStart = appIndex + "/app/".length;
++          const tailIndex = parentPath.indexOf("/", slugStart);
++          return tailIndex < 0 ? "/" : parentPath.slice(tailIndex);
++        } catch {
++          // Cross-origin parent: the Home Assistant message is the fallback.
 +          return null;
 +        }
-+        return parentPath.slice(appPrefix[0].length) || "/";
-+      } catch {
-+        // Cross-origin parents cannot be inspected; the postMessage route
-+        // below remains the supported fallback.
-+        return null;
-+      }
-+    }
++      };
 +
-+    const handleProperties = (event: MessageEvent) => {
-+      if (event.source !== window.parent) {
-+        return;
-+      }
-+      const message = event.data as {
-+        type?: unknown;
-+        route?: { path?: unknown };
-+      } | null;
-+      if (message?.type === "home-assistant/properties") {
-+        applyRoute(message.route?.path);
-+      }
-+    };
++      const handleProperties = (event: MessageEvent) => {
++        if (event.source !== window.parent) {
++          return;
++        }
++        const message = event.data as {
++          type?: unknown;
++          route?: { path?: unknown };
++        } | null;
++        if (message?.type === "home-assistant/properties") {
++          applyRoute(message.route?.path);
++        }
++      };
 +
-+    window.addEventListener("message", handleProperties);
-+    window.parent.postMessage(
-+      { type: "home-assistant/subscribe-properties" },
-+      "*"
-+    );
++      window.addEventListener("message", handleProperties);
++      // Subscribe only after the iframe has mounted and its listener is ready.
++      window.parent.postMessage(
++        { type: "home-assistant/subscribe-properties" },
++        "*"
++      );
 +
-+    // Apply the path already present in the Home Assistant app-panel URL.
-+    // The properties message will subsequently keep it in sync on navigation.
-+    const initialRoute = readParentAppRoute();
-+    if (initialRoute !== null) {
-+      applyRoute(initialRoute);
-+    }
++      // Some Home Assistant versions deliver the first properties update
++      // asynchronously. Read the initial app-panel route as an immediate
++      // same-origin fallback; the message keeps later navigation in sync.
++      const initialRoute = readParentAppRoute();
++      if (initialRoute) {
++        applyRoute(initialRoute);
++      }
++    });
 +  },
 +});
+
